@@ -219,7 +219,6 @@ public final class BrowserGLFW {
             case 269: return "End";
             case 266: return "PageUp";
             case 267: return "PageDown";
-            case 32 + 1: return "Digit1";
             case KEY_A: return "KeyA";
             case KEY_D: return "KeyD";
             case KEY_S: return "KeyS";
