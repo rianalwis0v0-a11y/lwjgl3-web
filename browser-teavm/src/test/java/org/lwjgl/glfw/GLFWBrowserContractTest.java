@@ -20,8 +20,8 @@ class GLFWBrowserContractTest {
     }
 
     @Test
-    void rejectsUnknownWindowHandlesAfterInitializationIsNotAssumed() {
-        assertThrows(IllegalStateException.class,
-                () -> GLFW.glfwSetWindowTitle(99L, "invalid"));
+    void rejectsNativeMonitorAndSharedContextsExplicitly() {
+        assertThrows(UnsupportedOperationException.class,
+                () -> GLFW.glfwCreateWindow(800, 600, "unsupported", 1L, 0L));
     }
 }
