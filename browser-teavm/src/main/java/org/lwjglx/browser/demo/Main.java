@@ -24,8 +24,13 @@ public final class Main {
                 const gl = canvas.getContext('webgl2');
                 if (!gl) return false;
 
-                const vertexSource = '#version 300 es\nin vec2 position;\nvoid main() { gl_Position = vec4(position, 0.0, 1.0); }';
-                const fragmentSource = '#version 300 es\nprecision mediump float;\nout vec4 color;\nvoid main() { color = vec4(0.15, 0.65, 1.0, 1.0); }';
+                const vertexSource = `#version 300 es
+in vec2 position;
+void main() { gl_Position = vec4(position, 0.0, 1.0); }`;
+                const fragmentSource = `#version 300 es
+precision mediump float;
+out vec4 color;
+void main() { color = vec4(0.15, 0.65, 1.0, 1.0); }`;
 
                 function compile(type, source) {
                     const shader = gl.createShader(type);
