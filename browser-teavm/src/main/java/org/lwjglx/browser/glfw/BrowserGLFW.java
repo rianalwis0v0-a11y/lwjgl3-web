@@ -108,6 +108,21 @@ public final class BrowserGLFW {
         return hostCursorY();
     }
 
+    /**
+     * Returns pointer movement since the previous call. Under Pointer Lock this
+     * is movementX/movementY; otherwise it is the change in canvas coordinates.
+     * Each axis is consumed independently.
+     */
+    public static double getCursorDeltaX() {
+        requireInitialized();
+        return hostCursorDeltaX();
+    }
+
+    public static double getCursorDeltaY() {
+        requireInitialized();
+        return hostCursorDeltaY();
+    }
+
     public static double getScrollX() {
         requireInitialized();
         return hostScrollX();
@@ -185,14 +200,21 @@ public final class BrowserGLFW {
             state.close = false;
             state.keys = Object.create(null);
             state.buttons = Object.create(null);
-            state.x = 0; state.y = 0; state.sx = 0; state.sy = 0;
-            state.gamepads = [];
+            state.x = 0; state.y = 0; state.dx = 0; state.dy = 0;
+            state.sx = 0; state.sy = 0; state.gamepads = [];
             canvas.addEventListener('keydown', e => {
                 state.keys[e.code] = true;
                 if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
             });
             canvas.addEventListener('keyup', e => { state.keys[e.code] = false; });
-            canvas.addEventListener('blur', () => { state.keys = Object.create(null); });
+            const clearInput = () => {
+                state.keys = Object.create(null);
+                state.buttons = Object.create(null);
+            };
+            window.addEventListener('blur', clearInput);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) clearInput();
+            });
             canvas.addEventListener('mousedown', e => {
                 canvas.focus();
                 state.buttons[e.button] = true;
@@ -200,7 +222,18 @@ public final class BrowserGLFW {
             });
             window.addEventListener('mouseup', e => { state.buttons[e.button] = false; });
             canvas.addEventListener('mousemove', e => {
-                state.x = e.offsetX; state.y = e.offsetY;
+                if (document.pointerLockElement === canvas) {
+                    state.dx += e.movementX || 0;
+                    state.dy += e.movementY || 0;
+                } else {
+                    const rect = canvas.getBoundingClientRect();
+                    const nextX = e.clientX - rect.left;
+                    const nextY = e.clientY - rect.top;
+                    state.dx += nextX - state.x;
+                    state.dy += nextY - state.y;
+                    state.x = nextX;
+                    state.y = nextY;
+                }
             });
             canvas.addEventListener('wheel', e => {
                 state.sx += e.deltaX; state.sy += e.deltaY;
@@ -244,6 +277,12 @@ public final class BrowserGLFW {
 
     @JSBody(script = "return window.__lwjglBrowser ? window.__lwjglBrowser.y : 0;")
     private static native double hostCursorY();
+
+    @JSBody(script = "const s = window.__lwjglBrowser; if (!s) return 0; const v = s.dx; s.dx = 0; return v;")
+    private static native double hostCursorDeltaX();
+
+    @JSBody(script = "const s = window.__lwjglBrowser; if (!s) return 0; const v = s.dy; s.dy = 0; return v;")
+    private static native double hostCursorDeltaY();
 
     @JSBody(script = "const s = window.__lwjglBrowser; if (!s) return 0; const v = s.sx; s.sx = 0; return v;")
     private static native double hostScrollX();
