@@ -1,0 +1,28 @@
+package org.lwjglx.browser.gl;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+final class BrowserGL2ApiTest {
+    @Test
+    void acceptsColorBufferClear() {
+        assertDoesNotThrow(() -> BrowserGL2.validateClearMask(BrowserGL2.COLOR_BUFFER_BIT));
+    }
+
+    @Test
+    void rejectsUnsupportedClearBits() {
+        UnsupportedOperationException error = assertThrows(
+                UnsupportedOperationException.class,
+                () -> BrowserGL2.validateClearMask(0x00000100));
+        org.junit.jupiter.api.Assertions.assertTrue(error.getMessage().contains("COLOR_BUFFER_BIT only"));
+    }
+
+    @Test
+    void rejectsMixedSupportedAndUnsupportedBits() {
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> BrowserGL2.validateClearMask(BrowserGL2.COLOR_BUFFER_BIT | 0x00000100));
+    }
+}
