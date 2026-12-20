@@ -37,6 +37,8 @@ Generated compiler output is under `build/generated/teavm/`:
 - TeaVM WebAssembly GC and JavaScript compilation targets.
 - Java entry point compiled by TeaVM.
 - A small JSO bridge obtains a WebGL 2 context and draws a triangle.
+- Browser platform diagnostics for WebGL, pointer lock, gamepads, fullscreen and device pixel ratio.
+- Canvas backing-buffer sizing that accounts for the browser's device pixel ratio.
 - No desktop JNI/native library is loaded.
 
 ## Planned browser backend layers
