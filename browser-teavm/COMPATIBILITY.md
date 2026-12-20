@@ -42,3 +42,27 @@ A version is not marked supported until its client can launch in the browser and
 - Mojang's 1.13 snapshot announcement identifies LWJGL 3 as a technical change: https://www.minecraft.net/article/minecraft-snapshot-17w43a
 - Mojang's 23w35a announcement documents an LWJGL 3.3.2 upgrade: https://www.minecraft.net/article/minecraft-snapshot-23w35a
 - LWJGL project overview: https://www.lwjgl.org/
+
+## Mod-loader compatibility targets
+
+Both major Java mod-loader ecosystems are explicit project targets:
+
+- **Fabric Loader + Fabric API** — required target.
+- **Minecraft Forge** — required target.
+- **NeoForge** — a later additional target, not a substitute for Forge.
+
+These are compatibility goals, not currently working features. Neither loader is integrated or tested in the browser build yet.
+
+### Required runtime work
+
+Mod-loader support requires more than implementing LWJGL calls. The browser runtime must also provide compatible Java class loading, resource access, reflection, service loading, threading behavior, class transformation and instrumentation hooks, and the Java runtime APIs expected by each loader and mod.
+
+Fabric is the first loader integration target because it is the smaller initial compatibility milestone. Forge follows with its additional launch, coremod and bytecode-transformation requirements. Shared infrastructure must be designed so Forge support is not blocked by Fabric-specific assumptions.
+
+### Mod compatibility policy
+
+- Pure Java mods can be supported when their Java/runtime and loader APIs are available.
+- Mods that call JNI, native libraries, unsupported filesystem/process APIs, or desktop-only graphics/audio APIs need browser replacements or will be incompatible.
+- Mods that patch Minecraft internals may need version-specific compatibility work.
+- A loader is not marked supported until a real modded client launches, loads a world, and passes input, rendering, audio, and representative mod tests.
+
