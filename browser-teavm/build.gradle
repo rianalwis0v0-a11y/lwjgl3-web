@@ -31,7 +31,7 @@ teavm {
 // Build both browser targets and assemble a directly servable static site.
 tasks.register("browserDist", Sync) {
     dependsOn("generateJavaScript", "buildWasmGC")
-    into(layout.buildDirectory.dir("browserDist"))
+    destinationDir = layout.buildDirectory.dir("browserDist").get().asFile
     from("src/main/webapp")
     from(layout.buildDirectory.dir("generated/teavm/wasm-gc")) {
         into("wasm-gc")
