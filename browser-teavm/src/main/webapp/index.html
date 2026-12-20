@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LWJGL Browser — TeaVM bootstrap</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #101722; color: #e8f0fa; }
+    body { margin: 2rem; display: grid; justify-items: center; gap: 1rem; }
+    canvas { width: min(80vw, 720px); height: min(60vh, 480px); background: #080e18; border: 1px solid #34465d; }
+    #status { color: #9fb4ca; }
+  </style>
+</head>
+<body>
+  <h1>LWJGL Browser / TeaVM</h1>
+  <canvas id="lwjgl-canvas" width="720" height="480"></canvas>
+  <p id="status">Loading TeaVM WebAssembly GC…</p>
+  <script src="wasm-gc/lwjgl-browser.wasm-runtime.js"></script>
+  <script>
+    (async () => {
+      try {
+        const app = await TeaVM.wasmGC.load("wasm-gc/lwjgl-browser.wasm");
+        app.exports.main([]);
+      } catch (error) {
+        console.error(error);
+        document.getElementById("status").textContent =
+          "WebAssembly GC failed to load: " + error.message;
+      }
+    })();
+  </script>
+</body>
+</html>
