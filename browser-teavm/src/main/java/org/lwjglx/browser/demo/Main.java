@@ -1,6 +1,6 @@
 package org.lwjglx.browser.demo;
 
-import org.lwjgl.jso.JSBody;
+import org.teavm.jso.JSBody;
 import org.lwjglx.browser.platform.BrowserPlatform;
 
 /** First browser-host smoke test for the LWJGL browser backend. */
