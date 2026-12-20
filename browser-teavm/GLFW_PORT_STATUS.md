@@ -1,0 +1,35 @@
+# Browser GLFW port status
+
+## Implemented in this module
+
+`org.lwjglx.browser.glfw.BrowserGLFW` is the first browser-hosted window/input facade:
+
+- One canvas-backed browser window and document title.
+- DOM keyboard state for common GLFW key codes.
+- Mouse buttons, canvas-relative cursor coordinates and accumulated wheel deltas.
+- Pointer Lock request/status.
+- Gamepad count, axes and pressed-button polling.
+- Close flag and a browser event-pump hook.
+- Explicit initialization checks instead of silently using an uninitialized host.
+
+## Deliberate differences from desktop GLFW
+
+This is not yet a drop-in replacement for `org.lwjgl.glfw.GLFW`. Browser security and lifecycle rules differ:
+
+- Browsers expose one page/canvas rather than arbitrary native top-level windows.
+- Pointer Lock and fullscreen generally require a user gesture.
+- Browser event delivery is asynchronous; `pollEvents()` cannot block like a native event loop.
+- The browser controls presentation; `swapBuffers()` is therefore a no-op.
+- Clipboard, monitor enumeration, native cursors, raw mouse motion, file drops and several GLFW hints are not implemented here.
+- Key callbacks, character/text input, focus/window callbacks, touch controls, precise high-DPI framebuffer callbacks and gamepad hot-plug callbacks remain to be added.
+
+## Next porting work
+
+1. Add complete GLFW key and mouse constants plus callback registration/dispatch.
+2. Add resize/focus/visibility/fullscreen and pointer-lock lifecycle callbacks.
+3. Implement a stable per-frame input snapshot and gamepad hot-plug handling.
+4. Build the WebGL2 implementation of the OpenGL calls Minecraft uses.
+5. Implement browser-safe memory/struct/buffer primitives in the LWJGL core compatibility layer.
+6. Add audio and a Minecraft version metadata-driven launch adapter.
+
+No Minecraft version is considered supported until its actual client boots, renders a world, accepts input and passes runtime tests.
