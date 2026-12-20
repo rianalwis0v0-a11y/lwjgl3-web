@@ -18,13 +18,20 @@
   <script src="wasm-gc/lwjgl-browser.wasm-runtime.js"></script>
   <script>
     (async () => {
+      const status = document.getElementById("status");
       try {
         const app = await TeaVM.wasmGC.load("wasm-gc/lwjgl-browser.wasm");
         app.exports.main([]);
-      } catch (error) {
-        console.error(error);
-        document.getElementById("status").textContent =
-          "WebAssembly GC failed to load: " + error.message;
+      } catch (wasmError) {
+        console.warn("WebAssembly GC failed; trying JavaScript output.", wasmError);
+        status.textContent = "WebAssembly GC unavailable; trying JavaScript fallback…";
+        const fallback = document.createElement("script");
+        fallback.src = "js/lwjgl-browser.js";
+        fallback.onerror = () => {
+          status.textContent = "Both TeaVM WebAssembly GC and JavaScript failed to load.";
+          console.error("Could not load TeaVM JavaScript fallback.");
+        };
+        document.body.appendChild(fallback);
       }
     })();
   </script>
