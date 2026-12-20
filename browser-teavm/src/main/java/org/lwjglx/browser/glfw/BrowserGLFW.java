@@ -302,7 +302,8 @@ public final class BrowserGLFW {
             state.sx = 0; state.sy = 0; state.gamepads = [];
             canvas.addEventListener('keydown', e => {
                 state.keys[e.code] = true;
-                if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+                // A focused game canvas owns keyboard input (F-keys, Tab, Space, etc.).
+                e.preventDefault();
             });
             canvas.addEventListener('keyup', e => { state.keys[e.code] = false; });
             const clearInput = () => {
@@ -318,6 +319,7 @@ public final class BrowserGLFW {
                 state.buttons[e.button] = true;
                 state.x = e.offsetX; state.y = e.offsetY;
             });
+            canvas.addEventListener('contextmenu', e => e.preventDefault());
             window.addEventListener('mouseup', e => { state.buttons[e.button] = false; });
             canvas.addEventListener('mousemove', e => {
                 if (document.pointerLockElement === canvas) {
