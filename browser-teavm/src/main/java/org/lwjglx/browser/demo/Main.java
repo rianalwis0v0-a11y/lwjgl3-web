@@ -1,6 +1,7 @@
 package org.lwjglx.browser.demo;
 
-import org.teavm.jso.JSBody;
+import org.lwjgl.jso.JSBody;
+import org.lwjglx.browser.platform.BrowserPlatform;
 
 /** First browser-host smoke test for the LWJGL browser backend. */
 public final class Main {
@@ -8,10 +9,12 @@ public final class Main {
     }
 
     public static void main(String[] args) {
+        BrowserPlatform.resizeCanvasForDisplay("lwjgl-canvas");
         boolean rendered = BrowserGL.drawTriangle("lwjgl-canvas");
-        BrowserGL.setStatus(rendered
+        String status = rendered
                 ? "TeaVM started; WebGL 2 triangle rendered."
-                : "TeaVM started, but WebGL 2 is unavailable.");
+                : "TeaVM started, but WebGL 2 is unavailable.";
+        BrowserGL.setStatus(status + " " + BrowserPlatform.getCapabilitiesSummary());
     }
 
     private static final class BrowserGL {
