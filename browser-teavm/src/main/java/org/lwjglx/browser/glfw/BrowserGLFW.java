@@ -117,6 +117,15 @@ public final class BrowserGLFW {
         setHostShouldClose(value);
     }
 
+    /** Sets both the canvas backing-store and displayed CSS dimensions. */
+    public static void setWindowSize(int width, int height) {
+        requireInitialized();
+        if (width <= 0 || height <= 0) {
+            throw new IllegalArgumentException("window dimensions must be positive");
+        }
+        hostSetWindowSize(width, height);
+    }
+
     public static void setWindowTitle(String title) {
         requireInitialized();
         setHostTitle(title == null ? "" : title);
@@ -361,6 +370,16 @@ public final class BrowserGLFW {
 
     @JSBody(params = { "value" }, script = "if (window.__lwjglBrowser) window.__lwjglBrowser.close = value;")
     private static native void setHostShouldClose(boolean value);
+
+    @JSBody(params = { "width", "height" }, script = """
+            const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas;
+            if (!c) return;
+            c.width = width;
+            c.height = height;
+            c.style.width = width + 'px';
+            c.style.height = height + 'px';
+            """)
+    private static native void hostSetWindowSize(int width, int height);
 
     @JSBody(params = { "title" }, script = "document.title = title;")
     private static native void setHostTitle(String title);
