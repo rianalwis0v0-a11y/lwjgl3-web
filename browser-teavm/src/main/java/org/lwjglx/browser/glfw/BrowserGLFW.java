@@ -402,7 +402,7 @@ public final class BrowserGLFW {
     @JSBody(params = { "width", "height" }, script = """
             const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas;
             if (!c) return;
-            const scale = Math.max(1, window.devicePixelRatio || 1);
+            const scale = (window.devicePixelRatio || 1);
             c.width = Math.round(width * scale);
             c.height = Math.round(height * scale);
             c.style.width = width + 'px';
@@ -425,7 +425,7 @@ public final class BrowserGLFW {
     @JSBody(script = "const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas; return c ? c.height : 0;")
     private static native int hostFramebufferHeight();
 
-    @JSBody(script = "return Math.max(1, window.devicePixelRatio || 1);")
+    @JSBody(script = "return (window.devicePixelRatio || 1);")
     private static native float hostDevicePixelRatio();
 
     @JSBody(params = { "code" }, script = "return !!(window.__lwjglBrowser && window.__lwjglBrowser.keys[code]);")
