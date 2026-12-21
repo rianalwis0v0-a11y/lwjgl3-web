@@ -114,7 +114,9 @@ public final class BrowserGLFW {
     }
 
     public static void requestClose() {
+        requireInitialized();
         setWindowShouldClose(true);
+        hostDestroyWindow();
     }
 
     /** Sets the browser window close flag, including clearing a prior request. */
@@ -410,6 +412,17 @@ public final class BrowserGLFW {
 
     @JSBody(params = { "value" }, script = "if (window.__lwjglBrowser) window.__lwjglBrowser.close = value;")
     private static native void setHostShouldClose(boolean value);
+
+    @JSBody(script = """
+            const s = window.__lwjglBrowser;
+            if (!s) return;
+            s.keys = Object.create(null);
+            s.buttons = Object.create(null);
+            if (s.canvas && document.pointerLockElement === s.canvas) {
+                document.exitPointerLock();
+            }
+            """)
+    private static native void hostDestroyWindow();
 
     @JSBody(params = { "width", "height", "framebufferWidth", "framebufferHeight" }, script = """
             const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas;
