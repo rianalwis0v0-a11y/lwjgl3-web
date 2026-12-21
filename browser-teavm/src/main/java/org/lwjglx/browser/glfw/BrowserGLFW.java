@@ -127,13 +127,25 @@ public final class BrowserGLFW {
     public static void setWindowSize(int width, int height) {
         requireInitialized();
         validateWindowSize(width, height);
-        hostSetWindowSize(width, height);
+        float scale = hostDevicePixelRatio();
+        hostSetWindowSize(width, height,
+                scaleDimension(width, scale), scaleDimension(height, scale));
     }
 
     static void validateWindowSize(int width, int height) {
         if (width <= 0 || height <= 0) {
             throw new IllegalArgumentException("window dimensions must be positive");
         }
+    }
+
+    static int scaleDimension(int logicalSize, float scale) {
+        if (logicalSize <= 0) {
+            throw new IllegalArgumentException("window dimensions must be positive");
+        }
+        if (!(scale > 0f) || Float.isInfinite(scale) || Float.isNaN(scale)) {
+            throw new IllegalArgumentException("content scale must be finite and positive");
+        }
+        return Math.max(1, Math.round(logicalSize * scale));
     }
 
     public static void setWindowTitle(String title) {
@@ -399,16 +411,16 @@ public final class BrowserGLFW {
     @JSBody(params = { "value" }, script = "if (window.__lwjglBrowser) window.__lwjglBrowser.close = value;")
     private static native void setHostShouldClose(boolean value);
 
-    @JSBody(params = { "width", "height" }, script = """
+    @JSBody(params = { "width", "height", "framebufferWidth", "framebufferHeight" }, script = """
             const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas;
             if (!c) return;
-            const scale = (window.devicePixelRatio || 1);
-            c.width = Math.round(width * scale);
-            c.height = Math.round(height * scale);
+            c.width = framebufferWidth;
+            c.height = framebufferHeight;
             c.style.width = width + 'px';
             c.style.height = height + 'px';
             """)
-    private static native void hostSetWindowSize(int width, int height);
+    private static native void hostSetWindowSize(int width, int height,
+            int framebufferWidth, int framebufferHeight);
 
     @JSBody(params = { "title" }, script = "document.title = title;")
     private static native void setHostTitle(String title);
