@@ -95,9 +95,7 @@ public final class GLFW {
 
     public static void glfwSetWindowShouldClose(long window, boolean value) {
         requireWindow(window);
-        if (value) {
-            BrowserGLFW.requestClose();
-        }
+        BrowserGLFW.setWindowShouldClose(value);
     }
 
     public static void glfwSetWindowTitle(long window, CharSequence title) {
