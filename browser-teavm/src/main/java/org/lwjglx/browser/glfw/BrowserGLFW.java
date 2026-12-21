@@ -145,6 +145,18 @@ public final class BrowserGLFW {
         return hostWindowHeight();
     }
 
+    /** Returns the canvas backing-store width in physical pixels. */
+    public static int getFramebufferWidth() {
+        requireInitialized();
+        return hostFramebufferWidth();
+    }
+
+    /** Returns the canvas backing-store height in physical pixels. */
+    public static int getFramebufferHeight() {
+        requireInitialized();
+        return hostFramebufferHeight();
+    }
+
     /** Returns PRESS while the DOM key corresponding to a GLFW key is held. */
     public static int getKey(int key) {
         requireInitialized();
@@ -393,6 +405,12 @@ public final class BrowserGLFW {
 
     @JSBody(script = "const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas; return c ? Math.round(c.getBoundingClientRect().height) : 0;")
     private static native int hostWindowHeight();
+
+    @JSBody(script = "const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas; return c ? c.width : 0;")
+    private static native int hostFramebufferWidth();
+
+    @JSBody(script = "const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas; return c ? c.height : 0;")
+    private static native int hostFramebufferHeight();
 
     @JSBody(params = { "code" }, script = "return !!(window.__lwjglBrowser && window.__lwjglBrowser.keys[code]);")
     private static native boolean hostKeyDown(String code);
