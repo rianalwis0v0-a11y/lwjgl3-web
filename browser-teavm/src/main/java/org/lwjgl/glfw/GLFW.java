@@ -81,6 +81,7 @@ public final class GLFW {
         }
         BrowserGLFW.setWindowSize(width, height);
         BrowserGLFW.setWindowTitle(title == null ? "Minecraft" : title.toString());
+        BrowserGLFW.setWindowShouldClose(false);
         return BROWSER_WINDOW;
     }
 
