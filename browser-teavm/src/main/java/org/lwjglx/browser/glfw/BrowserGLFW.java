@@ -163,6 +163,12 @@ public final class BrowserGLFW {
         return hostFramebufferHeight();
     }
 
+    /** Returns the browser device-pixel ratio used for canvas backing-store sizing. */
+    public static float getContentScale() {
+        requireInitialized();
+        return hostDevicePixelRatio();
+    }
+
     /** Returns PRESS while the DOM key corresponding to a GLFW key is held. */
     public static int getKey(int key) {
         requireInitialized();
@@ -396,8 +402,9 @@ public final class BrowserGLFW {
     @JSBody(params = { "width", "height" }, script = """
             const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas;
             if (!c) return;
-            c.width = width;
-            c.height = height;
+            const scale = Math.max(1, window.devicePixelRatio || 1);
+            c.width = Math.round(width * scale);
+            c.height = Math.round(height * scale);
             c.style.width = width + 'px';
             c.style.height = height + 'px';
             """)
@@ -417,6 +424,9 @@ public final class BrowserGLFW {
 
     @JSBody(script = "const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas; return c ? c.height : 0;")
     private static native int hostFramebufferHeight();
+
+    @JSBody(script = "return Math.max(1, window.devicePixelRatio || 1);")
+    private static native float hostDevicePixelRatio();
 
     @JSBody(params = { "code" }, script = "return !!(window.__lwjglBrowser && window.__lwjglBrowser.keys[code]);")
     private static native boolean hostKeyDown(String code);
