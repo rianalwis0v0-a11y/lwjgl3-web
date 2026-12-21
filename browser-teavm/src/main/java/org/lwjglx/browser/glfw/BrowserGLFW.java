@@ -120,10 +120,14 @@ public final class BrowserGLFW {
     /** Sets both the canvas backing-store and displayed CSS dimensions. */
     public static void setWindowSize(int width, int height) {
         requireInitialized();
+        validateWindowSize(width, height);
+        hostSetWindowSize(width, height);
+    }
+
+    static void validateWindowSize(int width, int height) {
         if (width <= 0 || height <= 0) {
             throw new IllegalArgumentException("window dimensions must be positive");
         }
-        hostSetWindowSize(width, height);
     }
 
     public static void setWindowTitle(String title) {
