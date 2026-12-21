@@ -31,7 +31,7 @@ complete generated LWJGL GLFW class.
 ### Important compatibility boundaries
 
 - `glfwCreateWindow(width, height, ...)` and `glfwSetWindowSize` set the canvas backing-store and CSS dimensions. `glfwGetWindowSize` reports CSS-layout dimensions; `glfwGetFramebufferSize` reports backing-store pixels scaled by the current device-pixel ratio, and `glfwGetWindowContentScale` reports that ratio. Automatic responsive-layout observation, framebuffer-size callbacks, and live device-pixel-ratio change tracking are not implemented.
-- `glfwSetWindowShouldClose(window, false)` clears the close flag; `true` sets it. Destroying the only browser window requests close and does not create a replacement window. Re-creating the browser window clears the close flag and reuses the one canvas handle.
+- `glfwSetWindowShouldClose(window, false)` clears the close flag; `true` sets it. Destroying the only browser window requests close, clears held input state, and exits Pointer Lock when active; it does not create a replacement window. Re-creating the browser window clears the close flag and reuses the one canvas handle.
 - The Java facade has the `org.lwjgl.glfw` package name but is not binary/source complete with upstream LWJGL. Its limited signatures must not be treated as a drop-in replacement for every Minecraft call site.
 
 ## Candidate Minecraft 1.20.1 dependency inventory
