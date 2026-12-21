@@ -227,7 +227,7 @@ public final class BrowserGLFW {
         }
     }
 
-    private static String keyCode(int key) {
+    static String keyCode(int key) {
         switch (key) {
             case KEY_SPACE: return "Space";
             case KEY_ESCAPE: return "Escape";
