@@ -85,6 +85,12 @@ public final class BrowserGLFW {
         if (targetCanvasId == null || targetCanvasId.isEmpty()) {
             throw new IllegalArgumentException("canvas id must not be empty");
         }
+        if (initialized) {
+            if (!canvasId.equals(targetCanvasId)) {
+                throw new IllegalStateException("Browser GLFW is already bound to canvas: " + canvasId);
+            }
+            return true;
+        }
         canvasId = targetCanvasId;
         initialized = initializeHost(canvasId, windowTitle == null ? "LWJGL Browser" : windowTitle);
         return initialized;
