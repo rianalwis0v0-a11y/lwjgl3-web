@@ -140,6 +140,17 @@ public final class GLFW {
         }
     }
 
+    /** Writes the canvas backing-store dimensions (physical pixels). */
+    public static void glfwGetFramebufferSize(long window, IntBuffer width, IntBuffer height) {
+        requireWindow(window);
+        if (width != null) {
+            width.put(width.position(), BrowserGLFW.getFramebufferWidth());
+        }
+        if (height != null) {
+            height.put(height.position(), BrowserGLFW.getFramebufferHeight());
+        }
+    }
+
     public static void glfwGetCursorPos(long window, DoubleBuffer x, DoubleBuffer y) {
         requireWindow(window);
         if (x != null) {
