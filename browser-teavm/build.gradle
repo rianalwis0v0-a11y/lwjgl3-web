@@ -14,6 +14,11 @@ java {
 
 dependencies {
     implementation teavm.libs.jsoApis
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
 }
 
 teavm {
