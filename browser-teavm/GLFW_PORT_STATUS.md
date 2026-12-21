@@ -5,7 +5,8 @@
 `org.lwjglx.browser.glfw.BrowserGLFW` is the first browser-hosted window/input facade:
 
 - One canvas-backed browser window and document title.
-- DOM keyboard state for common GLFW key codes.
+- DOM keyboard state for printable keys, modifiers, function keys, navigation keys and numpad keys, using GLFW-compatible key values.
+- JVM unit coverage for representative physical-key mappings (letters, digits, punctuation, modifiers, navigation and numpad).
 - Mouse buttons, canvas-relative cursor coordinates and accumulated wheel deltas.
 - Pointer Lock request/status.
 - Gamepad count, axes and pressed-button polling.
