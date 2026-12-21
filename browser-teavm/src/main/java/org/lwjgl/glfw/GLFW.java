@@ -1,6 +1,7 @@
 package org.lwjgl.glfw;
 
 import java.nio.DoubleBuffer;
+import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 
 import org.lwjglx.browser.glfw.BrowserGLFW;
@@ -79,7 +80,9 @@ public final class GLFW {
         if (!initialized && !glfwInit()) {
             return 0L;
         }
+        BrowserGLFW.setWindowSize(width, height);
         BrowserGLFW.setWindowTitle(title == null ? "Minecraft" : title.toString());
+        BrowserGLFW.setWindowShouldClose(false);
         return BROWSER_WINDOW;
     }
 
@@ -96,6 +99,12 @@ public final class GLFW {
     public static void glfwSetWindowShouldClose(long window, boolean value) {
         requireWindow(window);
         BrowserGLFW.setWindowShouldClose(value);
+    }
+
+    /** Updates the browser canvas dimensions to match GLFW window-size semantics. */
+    public static void glfwSetWindowSize(long window, int width, int height) {
+        requireWindow(window);
+        BrowserGLFW.setWindowSize(width, height);
     }
 
     public static void glfwSetWindowTitle(long window, CharSequence title) {
@@ -130,6 +139,29 @@ public final class GLFW {
         }
         if (height != null) {
             height.put(height.position(), BrowserGLFW.getWindowHeight());
+        }
+    }
+
+    /** Writes the browser device-pixel ratio for both content-scale axes. */
+    public static void glfwGetWindowContentScale(long window, FloatBuffer xscale, FloatBuffer yscale) {
+        requireWindow(window);
+        float scale = BrowserGLFW.getContentScale();
+        if (xscale != null) {
+            xscale.put(xscale.position(), scale);
+        }
+        if (yscale != null) {
+            yscale.put(yscale.position(), scale);
+        }
+    }
+
+    /** Writes the canvas backing-store dimensions (physical pixels). */
+    public static void glfwGetFramebufferSize(long window, IntBuffer width, IntBuffer height) {
+        requireWindow(window);
+        if (width != null) {
+            width.put(width.position(), BrowserGLFW.getFramebufferWidth());
+        }
+        if (height != null) {
+            height.put(height.position(), BrowserGLFW.getFramebufferHeight());
         }
     }
 

@@ -11,15 +11,15 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 
 | API | Browser behavior |
 |---|---|
-| `glfwInit` | Initializes the single `lwjgl-canvas` browser canvas |
-| `glfwCreateWindow` | Returns one opaque window handle; rejects monitor/share contexts. Requested dimensions are currently ignored; CSS controls the canvas size |
+| `glfwInit` | Initializes the single `lwjgl-canvas` browser canvas; repeated initialization on the same canvas is idempotent and a different canvas is rejected |
+| `glfwCreateWindow` | Returns one opaque window handle; rejects monitor/share contexts and applies requested dimensions to the canvas backing store and CSS size |
 | `glfwDestroyWindow` | Requests browser window close |
 | `glfwWindowShouldClose` / `glfwSetWindowShouldClose` | Reads, sets, and clears browser close state |
 | `glfwSetWindowTitle` | Updates document title |
 | `glfwPollEvents` | Pumps browser host state |
 | `glfwSwapBuffers` | Browser-present operation (no native swap chain) |
 | `glfwGetKey` / `glfwGetMouseButton` | Reads DOM keyboard/mouse state |
-| `glfwGetWindowSize` / `glfwGetCursorPos` | Writes current canvas metrics to NIO buffers |
+| `glfwGetWindowSize` / `glfwGetFramebufferSize` / `glfwGetWindowContentScale` / `glfwGetCursorPos` | Writes CSS-layout dimensions, device-pixel-ratio-scaled backing-store dimensions, content scale, and cursor coordinates to NIO buffers |
 | `glfwRequestPointerLock` | Requests DOM Pointer Lock; browser user-gesture rules apply |
 
 The facade intentionally does not expose callbacks, multiple windows, monitor
@@ -30,8 +30,8 @@ complete generated LWJGL GLFW class.
 
 ### Important compatibility boundaries
 
-- `glfwCreateWindow(width, height, ...)` does not resize the canvas; the page's CSS/layout owns its displayed dimensions. A framebuffer-size callback and high-DPI resize synchronization are not implemented.
-- `glfwSetWindowShouldClose(window, false)` clears the close flag; `true` sets it. Destroying the only browser window requests close and does not create a replacement window.
+- `glfwCreateWindow(width, height, ...)` and `glfwSetWindowSize` set the canvas backing-store and CSS dimensions. `glfwGetWindowSize` reports CSS-layout dimensions; `glfwGetFramebufferSize` reports backing-store pixels scaled by the current device-pixel ratio, and `glfwGetWindowContentScale` reports that ratio. Automatic responsive-layout observation, framebuffer-size callbacks, and live device-pixel-ratio change tracking are not implemented.
+- `glfwSetWindowShouldClose(window, false)` clears the close flag; `true` sets it. Destroying the only browser window requests close, clears held input state, and exits Pointer Lock when active; it does not create a replacement window. Re-creating the browser window clears the close flag and reuses the one canvas handle.
 - The Java facade has the `org.lwjgl.glfw` package name but is not binary/source complete with upstream LWJGL. Its limited signatures must not be treated as a drop-in replacement for every Minecraft call site.
 
 ## Candidate Minecraft 1.20.1 dependency inventory

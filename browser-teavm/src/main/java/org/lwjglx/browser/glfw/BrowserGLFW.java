@@ -85,6 +85,12 @@ public final class BrowserGLFW {
         if (targetCanvasId == null || targetCanvasId.isEmpty()) {
             throw new IllegalArgumentException("canvas id must not be empty");
         }
+        if (initialized) {
+            if (!canvasId.equals(targetCanvasId)) {
+                throw new IllegalStateException("Browser GLFW is already bound to canvas: " + canvasId);
+            }
+            return true;
+        }
         canvasId = targetCanvasId;
         initialized = initializeHost(canvasId, windowTitle == null ? "LWJGL Browser" : windowTitle);
         return initialized;
@@ -108,13 +114,40 @@ public final class BrowserGLFW {
     }
 
     public static void requestClose() {
+        requireInitialized();
         setWindowShouldClose(true);
+        hostDestroyWindow();
     }
 
     /** Sets the browser window close flag, including clearing a prior request. */
     public static void setWindowShouldClose(boolean value) {
         requireInitialized();
         setHostShouldClose(value);
+    }
+
+    /** Sets both the canvas backing-store and displayed CSS dimensions. */
+    public static void setWindowSize(int width, int height) {
+        requireInitialized();
+        validateWindowSize(width, height);
+        float scale = hostDevicePixelRatio();
+        hostSetWindowSize(width, height,
+                scaleDimension(width, scale), scaleDimension(height, scale));
+    }
+
+    static void validateWindowSize(int width, int height) {
+        if (width <= 0 || height <= 0) {
+            throw new IllegalArgumentException("window dimensions must be positive");
+        }
+    }
+
+    static int scaleDimension(int logicalSize, float scale) {
+        if (logicalSize <= 0) {
+            throw new IllegalArgumentException("window dimensions must be positive");
+        }
+        if (!(scale > 0f) || Float.isInfinite(scale) || Float.isNaN(scale)) {
+            throw new IllegalArgumentException("content scale must be finite and positive");
+        }
+        return Math.max(1, Math.round(logicalSize * scale));
     }
 
     public static void setWindowTitle(String title) {
@@ -130,6 +163,24 @@ public final class BrowserGLFW {
     public static int getWindowHeight() {
         requireInitialized();
         return hostWindowHeight();
+    }
+
+    /** Returns the canvas backing-store width in physical pixels. */
+    public static int getFramebufferWidth() {
+        requireInitialized();
+        return hostFramebufferWidth();
+    }
+
+    /** Returns the canvas backing-store height in physical pixels. */
+    public static int getFramebufferHeight() {
+        requireInitialized();
+        return hostFramebufferHeight();
+    }
+
+    /** Returns the browser device-pixel ratio used for canvas backing-store sizing. */
+    public static float getContentScale() {
+        requireInitialized();
+        return hostDevicePixelRatio();
     }
 
     /** Returns PRESS while the DOM key corresponding to a GLFW key is held. */
@@ -362,6 +413,28 @@ public final class BrowserGLFW {
     @JSBody(params = { "value" }, script = "if (window.__lwjglBrowser) window.__lwjglBrowser.close = value;")
     private static native void setHostShouldClose(boolean value);
 
+    @JSBody(script = """
+            const s = window.__lwjglBrowser;
+            if (!s) return;
+            s.keys = Object.create(null);
+            s.buttons = Object.create(null);
+            if (s.canvas && document.pointerLockElement === s.canvas) {
+                document.exitPointerLock();
+            }
+            """)
+    private static native void hostDestroyWindow();
+
+    @JSBody(params = { "width", "height", "framebufferWidth", "framebufferHeight" }, script = """
+            const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas;
+            if (!c) return;
+            c.width = framebufferWidth;
+            c.height = framebufferHeight;
+            c.style.width = width + 'px';
+            c.style.height = height + 'px';
+            """)
+    private static native void hostSetWindowSize(int width, int height,
+            int framebufferWidth, int framebufferHeight);
+
     @JSBody(params = { "title" }, script = "document.title = title;")
     private static native void setHostTitle(String title);
 
@@ -370,6 +443,15 @@ public final class BrowserGLFW {
 
     @JSBody(script = "const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas; return c ? Math.round(c.getBoundingClientRect().height) : 0;")
     private static native int hostWindowHeight();
+
+    @JSBody(script = "const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas; return c ? c.width : 0;")
+    private static native int hostFramebufferWidth();
+
+    @JSBody(script = "const c = window.__lwjglBrowser && window.__lwjglBrowser.canvas; return c ? c.height : 0;")
+    private static native int hostFramebufferHeight();
+
+    @JSBody(script = "return (window.devicePixelRatio || 1);")
+    private static native float hostDevicePixelRatio();
 
     @JSBody(params = { "code" }, script = "return !!(window.__lwjglBrowser && window.__lwjglBrowser.keys[code]);")
     private static native boolean hostKeyDown(String code);
