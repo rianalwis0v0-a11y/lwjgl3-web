@@ -15,6 +15,27 @@ public final class BrowserGLFW {
     public static final int REPEAT = 2;
 
     public static final int KEY_UNKNOWN = -1;
+    public static final int KEY_APOSTROPHE = 39;
+    public static final int KEY_COMMA = 44;
+    public static final int KEY_MINUS = 45;
+    public static final int KEY_PERIOD = 46;
+    public static final int KEY_SLASH = 47;
+    public static final int KEY_0 = 48;
+    public static final int KEY_1 = 49;
+    public static final int KEY_2 = 50;
+    public static final int KEY_3 = 51;
+    public static final int KEY_4 = 52;
+    public static final int KEY_5 = 53;
+    public static final int KEY_6 = 54;
+    public static final int KEY_7 = 55;
+    public static final int KEY_8 = 56;
+    public static final int KEY_9 = 57;
+    public static final int KEY_SEMICOLON = 59;
+    public static final int KEY_EQUAL = 61;
+    public static final int KEY_LEFT_BRACKET = 91;
+    public static final int KEY_BACKSLASH = 92;
+    public static final int KEY_RIGHT_BRACKET = 93;
+    public static final int KEY_GRAVE_ACCENT = 96;
     public static final int KEY_SPACE = 32;
     public static final int KEY_ESCAPE = 256;
     public static final int KEY_ENTER = 257;
@@ -258,17 +279,17 @@ public final class BrowserGLFW {
             case KEY_KP_ADD: return "NumpadAdd";
             case KEY_KP_ENTER: return "NumpadEnter";
             case KEY_KP_EQUAL: return "NumpadEqual";
-            case 39: return "Quote";
-            case 44: return "Comma";
-            case 45: return "Minus";
-            case 46: return "Period";
-            case 47: return "Slash";
-            case 59: return "Semicolon";
-            case 61: return "Equal";
-            case 91: return "BracketLeft";
-            case 92: return "Backslash";
-            case 93: return "BracketRight";
-            case 96: return "Backquote";
+            case KEY_APOSTROPHE: return "Quote";
+            case KEY_COMMA: return "Comma";
+            case KEY_MINUS: return "Minus";
+            case KEY_PERIOD: return "Period";
+            case KEY_SLASH: return "Slash";
+            case KEY_SEMICOLON: return "Semicolon";
+            case KEY_EQUAL: return "Equal";
+            case KEY_LEFT_BRACKET: return "BracketLeft";
+            case KEY_BACKSLASH: return "Backslash";
+            case KEY_RIGHT_BRACKET: return "BracketRight";
+            case KEY_GRAVE_ACCENT: return "Backquote";
             case 261: return "Delete";
             case 268: return "Home";
             case 269: return "End";
@@ -279,7 +300,7 @@ public final class BrowserGLFW {
             case KEY_S: return "KeyS";
             case KEY_W: return "KeyW";
             default:
-                if (key >= 48 && key <= 57) return "Digit" + (char) key;
+                if (key >= KEY_0 && key <= KEY_9) return "Digit" + (char) key;
                 if (key >= 65 && key <= 90) return "Key" + (char) key;
                 return null;
         }
