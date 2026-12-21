@@ -1,6 +1,7 @@
 package org.lwjgl.glfw;
 
 import java.nio.DoubleBuffer;
+import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 
 import org.lwjglx.browser.glfw.BrowserGLFW;
@@ -138,6 +139,18 @@ public final class GLFW {
         }
         if (height != null) {
             height.put(height.position(), BrowserGLFW.getWindowHeight());
+        }
+    }
+
+    /** Writes the browser device-pixel ratio for both content-scale axes. */
+    public static void glfwGetWindowContentScale(long window, FloatBuffer xscale, FloatBuffer yscale) {
+        requireWindow(window);
+        float scale = BrowserGLFW.getContentScale();
+        if (xscale != null) {
+            xscale.put(xscale.position(), scale);
+        }
+        if (yscale != null) {
+            yscale.put(yscale.position(), scale);
         }
     }
 
