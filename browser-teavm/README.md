@@ -51,7 +51,7 @@ single canvas WebGL 2 context and currently exposes only:
 | `initialize(canvasId)` | `HTMLCanvasElement.getContext("webgl2")` | Implemented |
 | `clearColor(r,g,b,a)` | `WebGL2RenderingContext.clearColor` | Implemented |
 | `clear(COLOR_BUFFER_BIT)` | `WebGL2RenderingContext.clear` | Implemented; other clear bits throw |
-| `drawTestTriangle()` | shader compile/link, buffer upload, vertex attribute setup, `drawArrays(TRIANGLES)` | Implemented as a fixed smoke-test primitive |
+| `createStaticArrayBuffer(float[])` | create/bind `ARRAY_BUFFER`, upload `Float32Array` with `STATIC_DRAW` | Implemented; returns backend-local handle |\n| `deleteBuffer(handle)` | `deleteBuffer` and release handle | Implemented for buffers created by this backend |\n| `drawTestTriangle()` | shader compile/link, buffer upload, vertex attribute setup, `drawArrays(TRIANGLES)` | Implemented as a fixed smoke-test primitive |
 
 `BrowserGL2ApiTest` checks the supported clear-mask contract. The browser demo
 uses this class rather than embedding the WebGL calls in its entry point. The

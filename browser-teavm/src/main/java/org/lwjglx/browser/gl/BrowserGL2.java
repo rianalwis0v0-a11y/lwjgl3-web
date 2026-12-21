@@ -38,6 +38,37 @@ public final class BrowserGL2 {
         hostClear(mask);
     }
 
+    /**
+     * Creates an immutable WebGL2 ARRAY_BUFFER from float data and returns a
+     * backend-local positive handle. The handle is not a native GL name.
+     */
+    public static int createStaticArrayBuffer(float[] values) {
+        requireInitialized();
+        validateBufferData(values);
+        int handle = hostCreateStaticArrayBuffer(values);
+        if (handle <= 0) {
+            throw new IllegalStateException("WebGL2 could not allocate the array buffer");
+        }
+        return handle;
+    }
+
+    /** Deletes a buffer created by createStaticArrayBuffer. */
+    public static void deleteBuffer(int handle) {
+        requireInitialized();
+        if (handle <= 0) {
+            throw new IllegalArgumentException("buffer handle must be positive");
+        }
+        if (!hostDeleteBuffer(handle)) {
+            throw new IllegalArgumentException("unknown or already deleted BrowserGL2 buffer handle: " + handle);
+        }
+    }
+
+    static void validateBufferData(float[] values) {
+        if (values == null || values.length == 0) {
+            throw new IllegalArgumentException("buffer data must contain at least one float");
+        }
+    }
+
     /** Maps to WebGL2RenderingContext.viewport. */
     public static void viewport(int x, int y, int width, int height) {
         requireInitialized();
@@ -92,6 +123,31 @@ public final class BrowserGL2 {
             window.__lwjglWebGL2.clear(mask);
             """)
     private static native void hostClear(int mask);
+
+    @JSBody(params = { "values" }, script = """
+            const gl = window.__lwjglWebGL2;
+            if (!window.__lwjglWebGL2Buffers) window.__lwjglWebGL2Buffers = new Map();
+            if (!window.__lwjglWebGL2NextBuffer) window.__lwjglWebGL2NextBuffer = 1;
+            const buffer = gl.createBuffer();
+            if (!buffer) return 0;
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(values), gl.STATIC_DRAW);
+            const handle = window.__lwjglWebGL2NextBuffer++;
+            window.__lwjglWebGL2Buffers.set(handle, buffer);
+            return handle;
+            """)
+    private static native int hostCreateStaticArrayBuffer(float[] values);
+
+    @JSBody(params = { "handle" }, script = """
+            const gl = window.__lwjglWebGL2;
+            const buffers = window.__lwjglWebGL2Buffers;
+            if (!buffers || !buffers.has(handle)) return false;
+            const buffer = buffers.get(handle);
+            gl.deleteBuffer(buffer);
+            buffers.delete(handle);
+            return true;
+            """)
+    private static native boolean hostDeleteBuffer(int handle);
 
     @JSBody(params = { "x", "y", "width", "height" }, script = """
             window.__lwjglWebGL2.viewport(x, y, width, height);
