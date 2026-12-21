@@ -1,0 +1,3 @@
+package org.lwjglx.browser.gl.api;
+/** Immutable, validated description of a graphics command or resource. */
+public record GLVertexAttribute(int index,int components,GLAttributeType type,boolean normalized,int stride,int offset){ public GLVertexAttribute { if(index<0) throw new IllegalArgumentException("attribute index must be non-negative"); if(components<1||components>4) throw new IllegalArgumentException("components must be between 1 and 4"); if(type==null) throw new NullPointerException("type"); if(stride<0||offset<0) throw new IllegalArgumentException("stride and offset must be non-negative"); } }
