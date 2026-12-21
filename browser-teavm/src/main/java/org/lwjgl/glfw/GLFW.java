@@ -79,6 +79,7 @@ public final class GLFW {
         if (!initialized && !glfwInit()) {
             return 0L;
         }
+        BrowserGLFW.setWindowSize(width, height);
         BrowserGLFW.setWindowTitle(title == null ? "Minecraft" : title.toString());
         return BROWSER_WINDOW;
     }
@@ -96,6 +97,12 @@ public final class GLFW {
     public static void glfwSetWindowShouldClose(long window, boolean value) {
         requireWindow(window);
         BrowserGLFW.setWindowShouldClose(value);
+    }
+
+    /** Updates the browser canvas dimensions to match GLFW window-size semantics. */
+    public static void glfwSetWindowSize(long window, int width, int height) {
+        requireWindow(window);
+        BrowserGLFW.setWindowSize(width, height);
     }
 
     public static void glfwSetWindowTitle(long window, CharSequence title) {
