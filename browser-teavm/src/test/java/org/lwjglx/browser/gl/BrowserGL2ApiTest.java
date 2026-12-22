@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class BrowserGL2ApiTest {
     @Test
@@ -16,7 +17,7 @@ final class BrowserGL2ApiTest {
         UnsupportedOperationException error = assertThrows(
                 UnsupportedOperationException.class,
                 () -> BrowserGL2.validateClearMask(0x00000100));
-        org.junit.jupiter.api.Assertions.assertTrue(error.getMessage().contains("COLOR_BUFFER_BIT only"));
+        assertTrue(error.getMessage().contains("COLOR_BUFFER_BIT only"));
     }
 
     @Test
@@ -24,5 +25,20 @@ final class BrowserGL2ApiTest {
         assertThrows(
                 UnsupportedOperationException.class,
                 () -> BrowserGL2.validateClearMask(BrowserGL2.COLOR_BUFFER_BIT | 0x00000100));
+    }
+
+    @Test
+    void acceptsNonEmptyBufferData() {
+        assertDoesNotThrow(() -> BrowserGL2.validateBufferData(new float[] {0.0f, 1.0f, -1.0f}));
+    }
+
+    @Test
+    void rejectsNullBufferData() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateBufferData(null));
+    }
+
+    @Test
+    void rejectsEmptyBufferData() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateBufferData(new float[0]));
     }
 }
