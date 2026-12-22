@@ -41,33 +41,36 @@ Generated compiler output is under `build/generated/teavm/`:
 - Canvas backing-buffer sizing that accounts for the browser's device pixel ratio.
 - No desktop JNI/native library is loaded.
 
-## WebGL 2 graphics slice (current)
+## WebGL 2 graphics slice
 
-The first graphics slice lives in `org.lwjglx.browser.gl.BrowserGL2`. It owns a
-single canvas WebGL 2 context and currently exposes only:
+The first graphics slice lives in `org.lwjglx.browser.gl.BrowserGL2`.
+It owns one canvas WebGL 2 context and exposes this explicit, limited surface:
 
 | Java method | Browser mapping | Status |
 |---|---|---|
 | `initialize(canvasId)` | `HTMLCanvasElement.getContext("webgl2")` | Implemented |
 | `clearColor(r,g,b,a)` | `WebGL2RenderingContext.clearColor` | Implemented |
 | `clear(COLOR_BUFFER_BIT)` | `WebGL2RenderingContext.clear` | Implemented; other clear bits throw |
-| `createStaticArrayBuffer(float[])` | create/bind `ARRAY_BUFFER`, upload `Float32Array` with `STATIC_DRAW` | Implemented; returns backend-local handle |\n| `deleteBuffer(handle)` | `deleteBuffer` and release handle | Implemented for buffers created by this backend |\n| `drawTestTriangle()` | shader compile/link, buffer upload, vertex attribute setup, `drawArrays(TRIANGLES)` | Implemented as a fixed smoke-test primitive |
+| `viewport(x,y,w,h)` | `WebGL2RenderingContext.viewport` | Implemented; negative dimensions rejected |
+| `createStaticArrayBuffer(float[])` | Create/bind `ARRAY_BUFFER`, upload `Float32Array` with `STATIC_DRAW` | Implemented; returns backend-local handle |
+| `deleteBuffer(handle)` | `deleteBuffer` and release handle | Implemented for buffers created by this backend |
+| `drawTestTriangle()` | Shader compile/link, buffer upload, vertex attribute setup, `drawArrays(TRIANGLES)` | Fixed smoke-test primitive |
 
-`BrowserGL2ApiTest` checks the supported clear-mask contract. The browser demo
-uses this class rather than embedding the WebGL calls in its entry point. The
-triangle path is a concrete end-to-end WebGL2 call sequence, but it is not a
-reusable shader, buffer, texture, or draw-state API.
+The JUnit contract tests cover clear-mask validation and buffer-input
+validation. The triangle path is a concrete WebGL2 call sequence, but it is
+not a reusable shader, vertex-array, buffer-binding, texture, or draw-state API.
 
 ### Deliberately unsupported
 
 This slice does not implement the `org.lwjgl.opengl.GL11`, `GL13`, `GL20`,
-`GL30`, or `GL32` classes and is not binary/source compatible with LWJGL.
-There is no general mapping yet for buffer objects, vertex array objects,
-textures, framebuffer objects, uniforms, blending/depth/stencil state,
-queries, sync objects, extensions, GL error semantics, or OpenGL capability
-reporting. Vulkan, native GL contexts, and desktop JNI are unsupported. Do not
-wire Minecraft rendering to this slice until those APIs are implemented and
-validated against the exact Minecraft 1.20.1 call surface.
+`GL30`, or `GL32` classes and is not source/binary compatible with LWJGL.
+There is no general mapping yet for buffer binding/sub-data/indexed buffers,
+vertex array objects, textures, framebuffer objects, uniforms,
+blending/depth/stencil state, queries, sync objects, extensions, GL error
+semantics, or desktop GL capability reporting. Vulkan, native GL contexts,
+and desktop JNI are unsupported. Do not wire Minecraft rendering to this
+slice until the required API surface is implemented and validated against the
+exact Minecraft 1.20.1 call surface.
 
 ## Planned browser backend layers
 
