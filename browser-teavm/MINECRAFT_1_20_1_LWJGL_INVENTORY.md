@@ -12,7 +12,7 @@ This inventory is a work plan, not a completed client-jar call-site report. Exac
 |---|---|---|---|
 | P0 | `org.lwjgl.glfw.GLFW` | One DOM canvas, keyboard/mouse events, pointer lock, title, close state, canvas metrics | Partial facade in `org.lwjgl.glfw.GLFW`; not upstream-complete |
 | P0 | `org.lwjgl.opengl.GL`, `GLCapabilities`, `GL11`, `GL13`, `GL15`, `GL20`, `GL30` | WebGL2 context and explicit GL-to-WebGL2 translation | Separate demo/backend work exists; no drop-in LWJGL OpenGL facade here |
-| P0 | `org.lwjgl.system.MemoryUtil`, `MemoryStack`, `MemoryStack.Stack nal`, `Pointer` | Typed arrays, Java NIO buffers, managed object/handle tables | Not implemented; raw native addresses cannot be emulated as ordinary browser pointers |
+| P0 | `org.lwjgl.system.MemoryUtil`, `MemoryStack`, `MemoryStack`, `Pointer` | Typed arrays, Java NIO buffers, managed object/handle tables | Not implemented; raw native addresses cannot be emulated as ordinary browser pointers |
 | P1 | `org.lwjgl.openal.AL`, `ALC10`, `AL10` | Web Audio graph, browser audio context, explicit user-gesture resume | Not implemented |
 | P1 | `org.lwjgl.stb.STBImage` | Decode supported image formats using browser image/typed-array APIs | Not implemented |
 | P1 | `org.lwjgl.system.Configuration`, `Platform`, `Library` | Browser platform constants and no-op/explicitly rejected native loading | Not implemented |
