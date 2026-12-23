@@ -41,4 +41,29 @@ final class BrowserGL2ApiTest {
     void rejectsEmptyBufferData() {
         assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateBufferData(new float[0]));
     }
+
+    @Test
+    void acceptsValidFloatVertexAttribute() {
+        assertDoesNotThrow(() -> BrowserGL2.validateVertexAttribute(0, 3, 12, 0));
+    }
+
+    @Test
+    void rejectsNegativeAttributeIndex() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateVertexAttribute(-1, 2, 0, 0));
+    }
+
+    @Test
+    void rejectsInvalidAttributeComponentCount() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateVertexAttribute(0, 5, 0, 0));
+    }
+
+    @Test
+    void rejectsStrideOutsideWebGlLimit() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateVertexAttribute(0, 2, 256, 0));
+    }
+
+    @Test
+    void rejectsUnalignedAttributeOffset() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateVertexAttribute(0, 2, 0, 2));
+    }
 }
