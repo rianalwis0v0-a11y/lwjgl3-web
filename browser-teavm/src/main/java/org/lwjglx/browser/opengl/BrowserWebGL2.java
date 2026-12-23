@@ -191,7 +191,7 @@ public final class BrowserWebGL2 {
             """)
     public static native void deleteBuffer(int buffer);
 
-    @JSBody(params = { "program", "name" }, script = \"\"\"
+    @JSBody(params = { "program", "name" }, script = """
             const h = window.__lwjglWebGL2, p = h && h.objects.get(program);
             if (!h || !h.gl || !p) throw new Error('Invalid WebGL program handle: ' + program);
             return h.gl.getAttribLocation(p, name);
