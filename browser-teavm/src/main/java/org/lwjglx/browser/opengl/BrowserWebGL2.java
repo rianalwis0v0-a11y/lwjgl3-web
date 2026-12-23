@@ -32,6 +32,8 @@ public final class BrowserWebGL2 {
                 gl: null, next: 1, objects: new Map()
             });
             host.gl = gl;
+            host.next = 1;
+            host.objects.clear();
             return true;
             """)
     public static native boolean createContext(String canvasId);
@@ -165,7 +167,31 @@ public final class BrowserWebGL2 {
             """)
     public static native void bufferData(int target, float[] values, int usage);
 
-    @JSBody(params = { "program", "name" }, script = """
+    @JSBody(params = { "shader" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(shader);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL shader handle: ' + shader);
+            h.gl.deleteShader(object);
+            h.objects.delete(shader);
+            """)
+    public static native void deleteShader(int shader);
+
+    @JSBody(params = { "program" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(program);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL program handle: ' + program);
+            h.gl.deleteProgram(object);
+            h.objects.delete(program);
+            """)
+    public static native void deleteProgram(int program);
+
+    @JSBody(params = { "buffer" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(buffer);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL buffer handle: ' + buffer);
+            h.gl.deleteBuffer(object);
+            h.objects.delete(buffer);
+            """)
+    public static native void deleteBuffer(int buffer);
+
+    @JSBody(params = { "program", "name" }, script = \"\"\"
             const h = window.__lwjglWebGL2, p = h && h.objects.get(program);
             if (!h || !h.gl || !p) throw new Error('Invalid WebGL program handle: ' + program);
             return h.gl.getAttribLocation(p, name);
