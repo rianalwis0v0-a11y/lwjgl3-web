@@ -13,6 +13,17 @@
 - Close flag and a browser event-pump hook.
 - Explicit initialization checks instead of silently using an uninitialized host.
 
+## Initial WebGL 2 bridge
+
+`org.lwjglx.browser.opengl.BrowserWebGL2` provides a narrow, real WebGL 2
+command surface for context creation, viewport/clear, shader compilation,
+program linking, buffer upload, vertex attributes and array draws. It uses
+browser-managed opaque handles rather than pretending WebGL objects are native
+pointers. It is not a drop-in implementation of LWJGL's generated OpenGL
+classes, is not yet connected to the demo, and does not cover textures,
+uniforms, indexed draws, framebuffer objects, state queries or resource
+deletion.
+
 ## Deliberate differences from desktop GLFW
 
 This is not yet a drop-in replacement for `org.lwjgl.glfw.GLFW`. Browser security and lifecycle rules differ:
@@ -29,7 +40,7 @@ This is not yet a drop-in replacement for `org.lwjgl.glfw.GLFW`. Browser securit
 1. Add complete GLFW key and mouse constants plus callback registration/dispatch.
 2. Add resize/focus/visibility/fullscreen and pointer-lock lifecycle callbacks.
 3. Implement a stable per-frame input snapshot and gamepad hot-plug handling.
-4. Build the WebGL2 implementation of the OpenGL calls Minecraft uses.
+4. Extend the WebGL2 bridge with resource deletion, textures, uniforms, indexed draws, framebuffer/state support, then adapt the LWJGL OpenGL entry points Minecraft uses.
 5. Implement browser-safe memory/struct/buffer primitives in the LWJGL core compatibility layer.
 6. Add audio and a Minecraft version metadata-driven launch adapter.
 
