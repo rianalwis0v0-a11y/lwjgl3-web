@@ -52,6 +52,29 @@ public final class BrowserGL2 {
         return handle;
     }
 
+    /** Binds a buffer created by createStaticArrayBuffer to ARRAY_BUFFER. */
+    public static void bindArrayBuffer(int handle) {
+        requireInitialized();
+        if (handle <= 0) {
+            throw new IllegalArgumentException("buffer handle must be positive");
+        }
+        if (!hostBindArrayBuffer(handle)) {
+            throw new IllegalArgumentException("unknown or deleted BrowserGL2 buffer handle: " + handle);
+        }
+    }
+
+    /**
+     * Enables an attribute and describes tightly or explicitly strided float
+     * components in the currently bound ARRAY_BUFFER.
+     */
+    public static void configureFloatVertexAttribute(int index, int componentCount, int strideBytes, int offsetBytes) {
+        requireInitialized();
+        validateVertexAttribute(index, componentCount, strideBytes, offsetBytes);
+        if (!hostConfigureFloatVertexAttribute(index, componentCount, strideBytes, offsetBytes)) {
+            throw new IllegalStateException("WebGL2 could not configure the vertex attribute");
+        }
+    }
+
     /** Deletes a buffer created by createStaticArrayBuffer. */
     public static void deleteBuffer(int handle) {
         requireInitialized();
@@ -66,6 +89,21 @@ public final class BrowserGL2 {
     static void validateBufferData(float[] values) {
         if (values == null || values.length == 0) {
             throw new IllegalArgumentException("buffer data must contain at least one float");
+        }
+    }
+
+    static void validateVertexAttribute(int index, int componentCount, int strideBytes, int offsetBytes) {
+        if (index < 0) {
+            throw new IllegalArgumentException("attribute index must be non-negative");
+        }
+        if (componentCount < 1 || componentCount > 4) {
+            throw new IllegalArgumentException("float attribute component count must be between 1 and 4");
+        }
+        if (strideBytes < 0 || strideBytes > 255) {
+            throw new IllegalArgumentException("attribute stride must be between 0 and 255 bytes");
+        }
+        if (offsetBytes < 0 || offsetBytes % Float.BYTES != 0) {
+            throw new IllegalArgumentException("attribute offset must be non-negative and 4-byte aligned");
         }
     }
 
@@ -110,6 +148,8 @@ public final class BrowserGL2 {
             const gl = canvas.getContext('webgl2');
             if (!gl) return false;
             window.__lwjglWebGL2 = gl;
+            window.__lwjglWebGL2Buffers = new Map();
+            window.__lwjglWebGL2NextBuffer = 1;
             return true;
             """)
     private static native boolean createContext(String canvasId);
@@ -126,8 +166,6 @@ public final class BrowserGL2 {
 
     @JSBody(params = { "values" }, script = """
             const gl = window.__lwjglWebGL2;
-            if (!window.__lwjglWebGL2Buffers) window.__lwjglWebGL2Buffers = new Map();
-            if (!window.__lwjglWebGL2NextBuffer) window.__lwjglWebGL2NextBuffer = 1;
             const buffer = gl.createBuffer();
             if (!buffer) return 0;
             gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -137,6 +175,25 @@ public final class BrowserGL2 {
             return handle;
             """)
     private static native int hostCreateStaticArrayBuffer(float[] values);
+
+    @JSBody(params = { "handle" }, script = """
+            const gl = window.__lwjglWebGL2;
+            const buffers = window.__lwjglWebGL2Buffers;
+            if (!buffers || !buffers.has(handle)) return false;
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffers.get(handle));
+            return true;
+            """)
+    private static native boolean hostBindArrayBuffer(int handle);
+
+    @JSBody(params = { "index", "componentCount", "strideBytes", "offsetBytes" }, script = """
+            const gl = window.__lwjglWebGL2;
+            if (!gl.getParameter(gl.ARRAY_BUFFER_BINDING)) return false;
+            gl.enableVertexAttribArray(index);
+            gl.vertexAttribPointer(index, componentCount, gl.FLOAT, false, strideBytes, offsetBytes);
+            return true;
+            """)
+    private static native boolean hostConfigureFloatVertexAttribute(
+            int index, int componentCount, int strideBytes, int offsetBytes);
 
     @JSBody(params = { "handle" }, script = """
             const gl = window.__lwjglWebGL2;
