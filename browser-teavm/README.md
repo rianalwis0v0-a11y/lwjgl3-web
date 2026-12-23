@@ -56,3 +56,23 @@ Generated compiler output is under `build/generated/teavm/`:
 The browser backend will expose explicit capability checks. Unsupported desktop
 operations must fail with a descriptive exception; they must never silently
 pretend to work. Initial scope is a small Java demo, not full LWJGL API parity.
+
+
+## Initial WebGL 2 command bridge
+
+`org.lwjglx.browser.opengl.BrowserWebGL2` now exposes a first TeaVM-facing
+command surface for a single canvas context:
+
+- WebGL 2 context creation and drawing-buffer dimensions.
+- Viewport and color-buffer clear state.
+- Shader creation, source upload, compilation and diagnostic logs.
+- Program creation, shader attachment, linking and diagnostic logs.
+- Buffer creation/binding and float-array uploads.
+- Attribute lookup/configuration and non-indexed array draws.
+
+The bridge uses opaque integer handles backed by a browser-side object registry.
+These handles are browser resource IDs, **not native pointers**. The current
+surface is intentionally narrow: it does not yet implement the full OpenGL
+state machine, textures, indexed draws, framebuffer objects, uniforms,
+extensions, resource deletion, or LWJGL's generated `GLxx` entry points.
+It is not yet wired into Minecraft or the triangle demo.
