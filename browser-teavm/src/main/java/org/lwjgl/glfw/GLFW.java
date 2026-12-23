@@ -133,6 +133,26 @@ public final class GLFW {
         }
     }
 
+    /**
+     * Sets the single canvas window's logical CSS dimensions. The browser
+     * backing store is resized separately using devicePixelRatio.
+     */
+    public static void glfwSetWindowSize(long window, int width, int height) {
+        requireWindow(window);
+        org.lwjglx.browser.glfw.BrowserCanvasMetrics.resize(width, height);
+    }
+
+    /** Writes physical drawing-buffer dimensions, not CSS window dimensions. */
+    public static void glfwGetFramebufferSize(long window, IntBuffer width, IntBuffer height) {
+        requireWindow(window);
+        if (width != null) {
+            width.put(width.position(), org.lwjglx.browser.glfw.BrowserCanvasMetrics.framebufferWidth());
+        }
+        if (height != null) {
+            height.put(height.position(), org.lwjglx.browser.glfw.BrowserCanvasMetrics.framebufferHeight());
+        }
+    }
+
     public static void glfwGetCursorPos(long window, DoubleBuffer x, DoubleBuffer y) {
         requireWindow(window);
         if (x != null) {
