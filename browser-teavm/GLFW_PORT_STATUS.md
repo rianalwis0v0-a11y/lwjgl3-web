@@ -20,7 +20,7 @@ command surface for context creation, viewport/clear, shader compilation,
 program linking, buffer upload, vertex attributes and array draws. It uses
 browser-managed opaque handles rather than pretending WebGL objects are native
 pointers. It is not a drop-in implementation of LWJGL's generated OpenGL
-classes, is not yet connected to the demo, and does not cover textures,
+classes, is now exercised by the triangle smoke test through Java calls, and does not cover textures,
 uniforms, indexed draws, framebuffer objects, state queries or resource
 deletion.
 
