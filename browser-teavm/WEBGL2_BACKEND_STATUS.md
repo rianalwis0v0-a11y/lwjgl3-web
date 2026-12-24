@@ -9,7 +9,9 @@ This branch contains a deliberately bounded graphics slice in `BrowserGL2`.
 - Color-buffer clear: `clear(COLOR_BUFFER_BIT)`.
 - Viewport: `viewport(x, y, width, height)`, with non-negative dimension validation.
 - Test primitive: compile/link vertex and fragment shaders, configure one vertex attribute, and issue `drawArrays(TRIANGLES)` using a real WebGL2 buffer.
-- Buffer lifecycle: create an `ARRAY_BUFFER` from non-empty float data using `Float32Array` and `STATIC_DRAW`; receive a backend-local handle; bind that handle to `ARRAY_BUFFER`; delete the buffer and release its handle.\n- Vertex-array lifecycle: create, bind, and delete WebGL2 vertex array objects through backend-local handles; unknown handles are rejected.\n- Float vertex input: enable an attribute and call `vertexAttribPointer` with 1–4 float components, a 0–255 byte stride, and a non-negative 4-byte-aligned offset. A bound array buffer is required.
+- Buffer lifecycle: create an `ARRAY_BUFFER` from non-empty float data using `Float32Array` and `STATIC_DRAW`; receive a backend-local handle; bind that handle to `ARRAY_BUFFER`; delete the buffer and release its handle.
+- Vertex-array lifecycle: create, bind, and delete WebGL2 vertex array objects through backend-local handles; unknown handles are rejected.
+- Float vertex input: enable an attribute and call `vertexAttribPointer` with 1–4 float components, a 0–255 byte stride, and a non-negative 4-byte-aligned offset. A bound array buffer is required.
 
 Unsupported clear bits fail with `UnsupportedOperationException`. Calls made before successful initialization fail with `IllegalStateException`. Invalid buffer input and invalid handles fail explicitly.
 
