@@ -39,6 +39,8 @@ class GLFWMinecraftContractTest {
         assertMethod("glfwWindowShouldClose", long.class);
         assertMethod("glfwSetWindowShouldClose", long.class, boolean.class);
         assertMethod("glfwPollEvents");
+        assertMethod("glfwGetTime");
+        assertMethod("glfwSetTime", double.class);
         assertMethod("glfwGetKey", long.class, int.class);
         assertMethod("glfwGetMouseButton", long.class, int.class);
         assertMethod("glfwGetWindowSize", long.class, IntBuffer.class, IntBuffer.class);
