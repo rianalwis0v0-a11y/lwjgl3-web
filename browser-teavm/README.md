@@ -53,7 +53,12 @@ It owns one canvas WebGL 2 context and exposes this explicit, limited surface:
 | `clear(COLOR_BUFFER_BIT)` | `WebGL2RenderingContext.clear` | Implemented; other clear bits throw |
 | `viewport(x,y,w,h)` | `WebGL2RenderingContext.viewport` | Implemented; negative dimensions rejected |
 | `createStaticArrayBuffer(float[])` | Create/bind `ARRAY_BUFFER`, upload `Float32Array` with `STATIC_DRAW` | Implemented; returns backend-local handle |
-| `bindArrayBuffer(handle)` | Bind a backend-owned buffer to `ARRAY_BUFFER` | Implemented |\n| `configureFloatVertexAttribute(index,components,stride,offset)` | Enable attribute and call `vertexAttribPointer(..., FLOAT, false, ...)` | Implemented; requires a bound array buffer |\n| `deleteBuffer(handle)` | `deleteBuffer` and release handle | Implemented for buffers created by this backend |\n| `createVertexArray()` | `createVertexArray` and return backend-local handle | Implemented |\n| `bindVertexArray(handle)` | Bind a backend-owned VAO | Implemented; unknown handles rejected |\n| `deleteVertexArray(handle)` | `deleteVertexArray` and release handle | Implemented for VAOs created by this backend |
+| `bindArrayBuffer(handle)` | Bind a backend-owned buffer to `ARRAY_BUFFER` | Implemented |
+| `configureFloatVertexAttribute(index,components,stride,offset)` | Enable attribute and call `vertexAttribPointer(..., FLOAT, false, ...)` | Implemented; requires a bound array buffer |
+| `deleteBuffer(handle)` | `deleteBuffer` and release handle | Implemented for buffers created by this backend |
+| `createVertexArray()` | `createVertexArray` and return backend-local handle | Implemented |
+| `bindVertexArray(handle)` | Bind a backend-owned VAO | Implemented; unknown handles rejected |
+| `deleteVertexArray(handle)` | `deleteVertexArray` and release handle | Implemented for VAOs created by this backend |
 | `drawTestTriangle()` | Shader compile/link, buffer upload, vertex attribute setup, `drawArrays(TRIANGLES)` | Fixed smoke-test primitive |
 
 The JUnit contract tests cover clear-mask validation and buffer-input
