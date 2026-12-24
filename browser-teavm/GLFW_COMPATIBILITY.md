@@ -17,6 +17,7 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 | `glfwWindowShouldClose` / `glfwSetWindowShouldClose` | Reads, sets, and clears browser close state |
 | `glfwSetWindowTitle` | Updates document title |
 | `glfwPollEvents` | Pumps browser host state |
+| `glfwGetTime` / `glfwSetTime` | Monotonic `performance.now()` clock in seconds; set resets the elapsed-time origin |
 | `glfwSwapBuffers` | Browser-present operation (no native swap chain) |
 | `glfwGetKey` / `glfwGetMouseButton` | Reads DOM keyboard/mouse state |
 | `glfwGetWindowSize` / `glfwGetCursorPos` | Writes logical CSS window metrics and cursor coordinates to NIO buffers |\n| `glfwSetWindowSize` | Sets canvas CSS dimensions and resizes the backing store using `devicePixelRatio` |\n| `glfwGetFramebufferSize` | Reports physical canvas backing-store dimensions (drawing-buffer pixels), distinct from CSS window dimensions |
@@ -64,3 +65,8 @@ they must never return fabricated handles, capabilities, or successful results.
    rendering, and close behavior.
 6. Do not claim Minecraft 1.20.1 support until the actual client boots and passes
    launch, title-screen, world-load, rendering, input, and audio smoke tests.
+
+
+### GLFW clock slice
+
+`glfwGetTime()` returns elapsed seconds from a browser monotonic clock (`performance.now()`, with `Date.now()` fallback). `glfwSetTime(seconds)` resets the clock origin and offset. Negative, NaN, and infinite values are rejected. The clock is initialized by the first get/set call after `glfwInit()`; it is not wall-clock time.
