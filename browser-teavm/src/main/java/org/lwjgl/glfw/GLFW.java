@@ -103,6 +103,18 @@ public final class GLFW {
         BrowserGLFW.setWindowTitle(title == null ? "" : title.toString());
     }
 
+    /** Returns monotonic elapsed time in seconds, matching GLFW's clock contract. */
+    public static double glfwGetTime() {
+        requireInitialized();
+        return org.lwjglx.browser.glfw.BrowserClock.getTime();
+    }
+
+    /** Resets the browser-backed GLFW clock to the supplied non-negative seconds. */
+    public static void glfwSetTime(double time) {
+        requireInitialized();
+        org.lwjglx.browser.glfw.BrowserClock.setTime(time);
+    }
+
     public static void glfwPollEvents() {
         requireInitialized();
         BrowserGLFW.pollEvents();
