@@ -107,6 +107,40 @@ public final class BrowserGL2 {
         }
     }
 
+    /** Creates a WebGL2 vertex array object and returns a backend-local handle. */
+    public static int createVertexArray() {
+        requireInitialized();
+        int handle = hostCreateVertexArray();
+        if (handle <= 0) {
+            throw new IllegalStateException("WebGL2 could not allocate the vertex array");
+        }
+        return handle;
+    }
+
+    /** Binds a vertex array created by createVertexArray. */
+    public static void bindVertexArray(int handle) {
+        requireInitialized();
+        validateVertexArrayHandle(handle);
+        if (!hostBindVertexArray(handle)) {
+            throw new IllegalArgumentException("unknown or deleted BrowserGL2 vertex array handle: " + handle);
+        }
+    }
+
+    /** Deletes a vertex array created by createVertexArray. */
+    public static void deleteVertexArray(int handle) {
+        requireInitialized();
+        validateVertexArrayHandle(handle);
+        if (!hostDeleteVertexArray(handle)) {
+            throw new IllegalArgumentException("unknown or already deleted BrowserGL2 vertex array handle: " + handle);
+        }
+    }
+
+    static void validateVertexArrayHandle(int handle) {
+        if (handle <= 0) {
+            throw new IllegalArgumentException("vertex array handle must be positive");
+        }
+    }
+
     /** Maps to WebGL2RenderingContext.viewport. */
     public static void viewport(int x, int y, int width, int height) {
         requireInitialized();
@@ -150,6 +184,8 @@ public final class BrowserGL2 {
             window.__lwjglWebGL2 = gl;
             window.__lwjglWebGL2Buffers = new Map();
             window.__lwjglWebGL2NextBuffer = 1;
+            window.__lwjglWebGL2VertexArrays = new Map();
+            window.__lwjglWebGL2NextVertexArray = 1;
             return true;
             """)
     private static native boolean createContext(String canvasId);
@@ -205,6 +241,36 @@ public final class BrowserGL2 {
             return true;
             """)
     private static native boolean hostDeleteBuffer(int handle);
+
+    @JSBody(script = """
+            const gl = window.__lwjglWebGL2;
+            const vertexArray = gl.createVertexArray();
+            if (!vertexArray) return 0;
+            const handle = window.__lwjglWebGL2NextVertexArray++;
+            window.__lwjglWebGL2VertexArrays.set(handle, vertexArray);
+            return handle;
+            """)
+    private static native int hostCreateVertexArray();
+
+    @JSBody(params = { "handle" }, script = """
+            const gl = window.__lwjglWebGL2;
+            const arrays = window.__lwjglWebGL2VertexArrays;
+            if (!arrays || !arrays.has(handle)) return false;
+            gl.bindVertexArray(arrays.get(handle));
+            return true;
+            """)
+    private static native boolean hostBindVertexArray(int handle);
+
+    @JSBody(params = { "handle" }, script = """
+            const gl = window.__lwjglWebGL2;
+            const arrays = window.__lwjglWebGL2VertexArrays;
+            if (!arrays || !arrays.has(handle)) return false;
+            const vertexArray = arrays.get(handle);
+            gl.deleteVertexArray(vertexArray);
+            arrays.delete(handle);
+            return true;
+            """)
+    private static native boolean hostDeleteVertexArray(int handle);
 
     @JSBody(params = { "x", "y", "width", "height" }, script = """
             window.__lwjglWebGL2.viewport(x, y, width, height);
