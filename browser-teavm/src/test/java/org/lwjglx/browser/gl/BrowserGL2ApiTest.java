@@ -43,6 +43,21 @@ final class BrowserGL2ApiTest {
     }
 
     @Test
+    void acceptsPositiveVertexArrayHandle() {
+        assertDoesNotThrow(() -> BrowserGL2.validateVertexArrayHandle(1));
+    }
+
+    @Test
+    void rejectsZeroVertexArrayHandle() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateVertexArrayHandle(0));
+    }
+
+    @Test
+    void rejectsNegativeVertexArrayHandle() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateVertexArrayHandle(-1));
+    }
+
+    @Test
     void acceptsValidFloatVertexAttribute() {
         assertDoesNotThrow(() -> BrowserGL2.validateVertexAttribute(0, 3, 12, 0));
     }
