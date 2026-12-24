@@ -1,84 +1,117 @@
 package org.lwjglx.browser.demo;
 
-import org.teavm.jso.JSBody;
+import org.lwjglx.browser.opengl.BrowserWebGL2;
 import org.lwjglx.browser.platform.BrowserPlatform;
 
 /** First browser-host smoke test for the LWJGL browser backend. */
 public final class Main {
+    private static final String VERTEX_SOURCE = """
+            #version 300 es
+            in vec2 position;
+            void main() { gl_Position = vec4(position, 0.0, 1.0); }
+            """;
+    private static final String FRAGMENT_SOURCE = """
+            #version 300 es
+            precision mediump float;
+            out vec4 color;
+            void main() { color = vec4(0.15, 0.65, 1.0, 1.0); }
+            """;
+
     private Main() {
     }
 
     public static void main(String[] args) {
         BrowserPlatform.resizeCanvasForDisplay("lwjgl-canvas");
-        boolean rendered = BrowserGL.drawTriangle("lwjgl-canvas");
+        boolean rendered = drawTriangle();
         String status = rendered
-                ? "TeaVM started; WebGL 2 triangle rendered."
-                : "TeaVM started, but WebGL 2 is unavailable.";
-        BrowserGL.setStatus(status + " " + BrowserPlatform.getCapabilitiesSummary());
+                ? "TeaVM started; BrowserWebGL2 triangle rendered."
+                : "TeaVM started, but BrowserWebGL2 rendering failed.";
+        BrowserPlatform.setStatus(status + " " + BrowserPlatform.getCapabilitiesSummary());
     }
 
-    private static final class BrowserGL {
-        private BrowserGL() {
+    /**
+     * Exercises the same Java-to-WebGL2 command surface intended for the
+     * future LWJGL adapter. Handles remain browser-owned opaque IDs.
+     */
+    private static boolean drawTriangle() {
+        if (!BrowserWebGL2.createContext("lwjgl-canvas")) {
+            return false;
         }
 
-        @JSBody(params = { "canvasId" }, script = """
-                const canvas = document.getElementById(canvasId);
-                if (!canvas) return false;
-                const gl = canvas.getContext('webgl2');
-                if (!gl) return false;
+        int vertexShader = 0;
+        int fragmentShader = 0;
+        int program = 0;
+        int buffer = 0;
+        try {
+            vertexShader = BrowserWebGL2.createShader(BrowserWebGL2.VERTEX_SHADER);
+            fragmentShader = BrowserWebGL2.createShader(BrowserWebGL2.FRAGMENT_SHADER);
+            if (vertexShader == 0 || fragmentShader == 0) {
+                return false;
+            }
 
-                const vertexSource = `#version 300 es
-in vec2 position;
-void main() { gl_Position = vec4(position, 0.0, 1.0); }`;
-                const fragmentSource = `#version 300 es
-precision mediump float;
-out vec4 color;
-void main() { color = vec4(0.15, 0.65, 1.0, 1.0); }`;
+            BrowserWebGL2.shaderSource(vertexShader, VERTEX_SOURCE);
+            BrowserWebGL2.shaderSource(fragmentShader, FRAGMENT_SOURCE);
+            if (!BrowserWebGL2.compileShader(vertexShader)) {
+                BrowserPlatform.setStatus("Vertex shader compilation failed: "
+                        + BrowserWebGL2.getShaderInfoLog(vertexShader));
+                return false;
+            }
+            if (!BrowserWebGL2.compileShader(fragmentShader)) {
+                BrowserPlatform.setStatus("Fragment shader compilation failed: "
+                        + BrowserWebGL2.getShaderInfoLog(fragmentShader));
+                return false;
+            }
 
-                function compile(type, source) {
-                    const shader = gl.createShader(type);
-                    gl.shaderSource(shader, source);
-                    gl.compileShader(shader);
-                    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-                        console.error(gl.getShaderInfoLog(shader));
-                        gl.deleteShader(shader);
-                        return null;
-                    }
-                    return shader;
-                }
+            program = BrowserWebGL2.createProgram();
+            if (program == 0) {
+                return false;
+            }
+            BrowserWebGL2.attachShader(program, vertexShader);
+            BrowserWebGL2.attachShader(program, fragmentShader);
+            if (!BrowserWebGL2.linkProgram(program)) {
+                BrowserPlatform.setStatus("Shader program linking failed: "
+                        + BrowserWebGL2.getProgramInfoLog(program));
+                return false;
+            }
 
-                const vs = compile(gl.VERTEX_SHADER, vertexSource);
-                const fs = compile(gl.FRAGMENT_SHADER, fragmentSource);
-                if (!vs || !fs) return false;
-                const program = gl.createProgram();
-                gl.attachShader(program, vs);
-                gl.attachShader(program, fs);
-                gl.linkProgram(program);
-                if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-                    console.error(gl.getProgramInfoLog(program));
-                    return false;
-                }
+            buffer = BrowserWebGL2.createBuffer();
+            if (buffer == 0) {
+                return false;
+            }
+            BrowserWebGL2.bindBuffer(BrowserWebGL2.ARRAY_BUFFER, buffer);
+            BrowserWebGL2.bufferData(BrowserWebGL2.ARRAY_BUFFER,
+                    new float[] { 0.0f, 0.7f, -0.7f, -0.6f, 0.7f, -0.6f },
+                    BrowserWebGL2.STATIC_DRAW);
 
-                const vertices = new Float32Array([0.0, 0.7, -0.7, -0.6, 0.7, -0.6]);
-                const buffer = gl.createBuffer();
-                gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-                gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-                gl.viewport(0, 0, canvas.width, canvas.height);
-                gl.clearColor(0.035, 0.055, 0.09, 1.0);
-                gl.clear(gl.COLOR_BUFFER_BIT);
-                gl.useProgram(program);
-                const location = gl.getAttribLocation(program, 'position');
-                gl.enableVertexAttribArray(location);
-                gl.vertexAttribPointer(location, 2, gl.FLOAT, false, 0, 0);
-                gl.drawArrays(gl.TRIANGLES, 0, 3);
-                return true;
-                """)
-        static native boolean drawTriangle(String canvasId);
-
-        @JSBody(params = { "message" }, script = """
-                const status = document.getElementById('status');
-                if (status) status.textContent = message;
-                """)
-        static native void setStatus(String message);
+            BrowserWebGL2.viewport(0, 0,
+                    BrowserWebGL2.getDrawingBufferWidth(),
+                    BrowserWebGL2.getDrawingBufferHeight());
+            BrowserWebGL2.clearColor(0.035f, 0.055f, 0.09f, 1.0f);
+            BrowserWebGL2.clear(BrowserWebGL2.COLOR_BUFFER_BIT);
+            BrowserWebGL2.useProgram(program);
+            int position = BrowserWebGL2.getAttribLocation(program, "position");
+            if (position < 0) {
+                BrowserPlatform.setStatus("WebGL2 shader has no active position attribute.");
+                return false;
+            }
+            BrowserWebGL2.enableVertexAttribArray(position);
+            BrowserWebGL2.vertexAttribPointer(position, 2, BrowserWebGL2.FLOAT,
+                    false, 0, 0);
+            BrowserWebGL2.drawArrays(BrowserWebGL2.TRIANGLES, 0, 3);
+            return true;
+        } finally {
+            if (buffer != 0) {
+                BrowserWebGL2.deleteBuffer(buffer);
+            }
+            if (program != 0) {
+                BrowserWebGL2.deleteProgram(program);
+            }
+            if (vertexShader != 0) {
+                BrowserWebGL2.deleteShader(vertexShader);
+            }
+            if (fragmentShader != 0) {
+                BrowserWebGL2.deleteShader(fragmentShader);
+            }
+        }
     }
 }
