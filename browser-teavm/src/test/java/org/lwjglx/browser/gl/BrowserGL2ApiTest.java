@@ -43,6 +43,26 @@ final class BrowserGL2ApiTest {
     }
 
     @Test
+    void acceptsAlignedNonEmptyBufferUpdate() {
+        assertDoesNotThrow(() -> BrowserGL2.validateBufferUpdate(4, new float[] {2.0f, 3.0f}));
+    }
+
+    @Test
+    void rejectsNegativeBufferUpdateOffset() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateBufferUpdate(-4, new float[] {2.0f}));
+    }
+
+    @Test
+    void rejectsUnalignedBufferUpdateOffset() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateBufferUpdate(2, new float[] {2.0f}));
+    }
+
+    @Test
+    void rejectsEmptyBufferUpdate() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2.validateBufferUpdate(0, new float[0]));
+    }
+
+    @Test
     void acceptsPositiveVertexArrayHandle() {
         assertDoesNotThrow(() -> BrowserGL2.validateVertexArrayHandle(1));
     }
