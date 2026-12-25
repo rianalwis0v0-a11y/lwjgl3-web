@@ -53,4 +53,11 @@ public final class BrowserPlatform {
             return features.join('; ');
             """)
     public static native String getCapabilitiesSummary();
+    /** Updates the demo status element when it is present. */
+    @JSBody(params = { "message" }, script = """
+            const status = document.getElementById('status');
+            if (status) status.textContent = message;
+            """)
+    public static native void setStatus(String message);
+
 }
