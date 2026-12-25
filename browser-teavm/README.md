@@ -54,6 +54,7 @@ It owns one canvas WebGL 2 context and exposes this explicit, limited surface:
 | `viewport(x,y,w,h)` | `WebGL2RenderingContext.viewport` | Implemented; negative dimensions rejected |
 | `createStaticArrayBuffer(float[])` | Create/bind `ARRAY_BUFFER`, upload `Float32Array` with `STATIC_DRAW` | Implemented; returns backend-local handle |
 | `bindArrayBuffer(handle)` | Bind a backend-owned buffer to `ARRAY_BUFFER` | Implemented |
+| `updateArrayBuffer(handle,offset,float[])` | Bind backend-owned buffer, validate byte range, call `bufferSubData(ARRAY_BUFFER, offset, Float32Array)` | Implemented; float-aligned in-range updates only |
 | `configureFloatVertexAttribute(index,components,stride,offset)` | Enable attribute and call `vertexAttribPointer(..., FLOAT, false, ...)` | Implemented; requires a bound array buffer |
 | `deleteBuffer(handle)` | `deleteBuffer` and release handle | Implemented for buffers created by this backend |
 | `createVertexArray()` | `createVertexArray` and return backend-local handle | Implemented |
@@ -61,15 +62,14 @@ It owns one canvas WebGL 2 context and exposes this explicit, limited surface:
 | `deleteVertexArray(handle)` | `deleteVertexArray` and release handle | Implemented for VAOs created by this backend |
 | `drawTestTriangle()` | Shader compile/link, buffer upload, vertex attribute setup, `drawArrays(TRIANGLES)` | Fixed smoke-test primitive |
 
-The JUnit contract tests cover clear-mask validation and buffer-input
-validation. The triangle path is a concrete WebGL2 call sequence, but it is
+The JUnit contract tests cover clear-mask validation, buffer creation input, and buffer-update offset/input validation. The triangle path is a concrete WebGL2 call sequence, but it is
 not a reusable shader, vertex-array-object, texture, or draw-state API. The added buffer binding and float-attribute methods form a small reusable vertex-input slice; they do not expose VAO creation or the full LWJGL vertex-input API.
 
 ### Deliberately unsupported
 
 This slice does not implement the `org.lwjgl.opengl.GL11`, `GL13`, `GL20`,
 `GL30`, or `GL32` classes and is not source/binary compatible with LWJGL.
-There is no general mapping yet for buffer binding/sub-data/indexed buffers,
+There is no general mapping yet for indexed buffers,
 vertex array objects, textures, framebuffer objects, uniforms,
 blending/depth/stencil state, queries, sync objects, extensions, GL error
 semantics, or desktop GL capability reporting. Vulkan, native GL contexts,
