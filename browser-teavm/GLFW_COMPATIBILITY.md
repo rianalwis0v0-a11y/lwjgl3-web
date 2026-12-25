@@ -21,6 +21,7 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 | `glfwSwapBuffers` | Browser-present operation (no native swap chain) |
 | `glfwGetKey` / `glfwGetMouseButton` | Reads DOM keyboard/mouse state |
 | `glfwGetWindowSize` / `glfwGetCursorPos` | Writes logical CSS window metrics and cursor coordinates to NIO buffers |\n| `glfwSetWindowSize` | Sets canvas CSS dimensions and resizes the backing store using `devicePixelRatio` |\n| `glfwGetFramebufferSize` | Reports physical canvas backing-store dimensions (drawing-buffer pixels), distinct from CSS window dimensions |
+| `glfwGetWindowContentScale` | Reports `window.devicePixelRatio` on both axes; defaults to 1 when unavailable |
 | `glfwRequestPointerLock` | Requests DOM Pointer Lock; browser user-gesture rules apply |
 
 The facade intentionally does not expose callbacks, multiple windows, monitor
