@@ -52,6 +52,26 @@ public final class BrowserGL2 {
         return handle;
     }
 
+    /**
+     * Replaces a range of an existing backend-owned array buffer using
+     * WebGL2 bufferSubData. The offset is measured in bytes.
+     */
+    public static void updateArrayBuffer(int handle, int offsetBytes, float[] values) {
+        requireInitialized();
+        validateBufferUpdate(offsetBytes, values);
+        if (handle <= 0) throw new IllegalArgumentException("buffer handle must be positive");
+        if (!hostUpdateArrayBuffer(handle, offsetBytes, values)) {
+            throw new IllegalArgumentException("unknown buffer handle or update range exceeds the allocated buffer");
+        }
+    }
+
+    static void validateBufferUpdate(int offsetBytes, float[] values) {
+        if (offsetBytes < 0 || offsetBytes % Float.BYTES != 0) {
+            throw new IllegalArgumentException("buffer update offset must be non-negative and 4-byte aligned");
+        }
+        validateBufferData(values);
+    }
+
     /** Binds a buffer created by createStaticArrayBuffer to ARRAY_BUFFER. */
     public static void bindArrayBuffer(int handle) {
         requireInitialized();
@@ -219,6 +239,20 @@ public final class BrowserGL2 {
             gl.bindBuffer(gl.ARRAY_BUFFER, buffers.get(handle));
             return true;
             """)
+    @JSBody(params = { "handle", "offsetBytes", "values" }, script = """
+            const gl = window.__lwjglWebGL2;
+            const buffers = window.__lwjglWebGL2Buffers;
+            if (!buffers || !buffers.has(handle)) return false;
+            const buffer = buffers.get(handle);
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+            const size = gl.getBufferParameter(gl.ARRAY_BUFFER, gl.BUFFER_SIZE);
+            const byteLength = values.length * Float32Array.BYTES_PER_ELEMENT;
+            if (offsetBytes + byteLength > size) return false;
+            gl.bufferSubData(gl.ARRAY_BUFFER, offsetBytes, new Float32Array(values));
+            return true;
+            """)
+    private static native boolean hostUpdateArrayBuffer(int handle, int offsetBytes, float[] values);
+
     private static native boolean hostBindArrayBuffer(int handle);
 
     @JSBody(params = { "index", "componentCount", "strideBytes", "offsetBytes" }, script = """
