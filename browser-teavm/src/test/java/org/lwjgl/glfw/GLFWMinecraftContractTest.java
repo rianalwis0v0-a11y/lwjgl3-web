@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.lang.reflect.Method;
 import java.nio.DoubleBuffer;
+import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,7 @@ class GLFWMinecraftContractTest {
         assertMethod("glfwGetKey", long.class, int.class);
         assertMethod("glfwGetMouseButton", long.class, int.class);
         assertMethod("glfwGetWindowSize", long.class, IntBuffer.class, IntBuffer.class);
+        assertMethod("glfwGetWindowContentScale", long.class, FloatBuffer.class, FloatBuffer.class);
         assertMethod("glfwGetCursorPos", long.class, DoubleBuffer.class, DoubleBuffer.class);
         assertMethod("glfwRequestPointerLock", long.class);
     }
