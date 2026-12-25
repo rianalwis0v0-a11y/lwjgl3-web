@@ -26,6 +26,12 @@ public final class BrowserCanvasMetrics {
         return framebufferHeightHost();
     }
 
+    /** Returns the browser's current device-pixel ratio for both axes. */
+    public static float contentScale() {
+        float scale = contentScaleHost();
+        return Float.isFinite(scale) && scale > 0.0f ? scale : 1.0f;
+    }
+
     @JSBody(params = { "width", "height" }, script = """
             const canvas = document.getElementById('lwjgl-canvas');
             if (!(canvas instanceof HTMLCanvasElement)) {
@@ -56,4 +62,7 @@ public final class BrowserCanvasMetrics {
             return canvas.height;
             """)
     private static native int framebufferHeightHost();
+
+    @JSBody(script = "return (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1;")
+    private static native float contentScaleHost();
 }
