@@ -253,19 +253,6 @@ public final class BrowserGL2 {
             gl.bindBuffer(gl.ARRAY_BUFFER, buffers.get(handle));
             return true;
             """)
-            const gl = window.__lwjglWebGL2;
-            const buffers = window.__lwjglWebGL2Buffers;
-            if (!buffers || !buffers.has(handle)) return false;
-            const buffer = buffers.get(handle);
-            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-            const size = gl.getBufferParameter(gl.ARRAY_BUFFER, gl.BUFFER_SIZE);
-            const byteLength = values.length * Float32Array.BYTES_PER_ELEMENT;
-            if (offsetBytes + byteLength > size) return false;
-            gl.bufferSubData(gl.ARRAY_BUFFER, offsetBytes, new Float32Array(values));
-            return true;
-            """)
-    private static native boolean hostUpdateArrayBuffer(int handle, int offsetBytes, float[] values);
-
     private static native boolean hostBindArrayBuffer(int handle);
 
     @JSBody(params = { "index", "componentCount", "strideBytes", "offsetBytes" }, script = """
