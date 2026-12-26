@@ -80,6 +80,9 @@ public final class GLFW {
         if (!initialized && !glfwInit()) {
             return 0L;
         }
+        // GLFW's initial dimensions are part of window creation, not a later
+        // CSS/layout concern. Validate and apply them before exposing the handle.
+        org.lwjglx.browser.glfw.BrowserCanvasMetrics.resize(width, height);
         BrowserGLFW.setWindowTitle(title == null ? "Minecraft" : title.toString());
         return BROWSER_WINDOW;
     }
