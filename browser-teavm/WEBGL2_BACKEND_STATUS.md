@@ -1,24 +1,41 @@
 # WebGL2 backend status
 
-This branch contains a deliberately bounded graphics slice in `BrowserGL2`.
+This branch contains a deliberately bounded graphics slice in `BrowserGL2`
+and `BrowserGL2IndexedDraw`.
 
 ## Implemented and mapped to WebGL 2
 
 - Canvas context acquisition: `HTMLCanvasElement.getContext("webgl2")`.
-- Clear color: `clearColor`.
-- Color-buffer clear: `clear(COLOR_BUFFER_BIT)`.
-- Viewport: `viewport(x, y, width, height)`, with non-negative dimension validation.
-- Test primitive: compile/link vertex and fragment shaders, configure one vertex attribute, and issue `drawArrays(TRIANGLES)` using a real WebGL2 buffer.
-- Buffer lifecycle: create an `ARRAY_BUFFER` from non-empty float data using `Float32Array` and `STATIC_DRAW`; receive a backend-local handle; bind that handle to `ARRAY_BUFFER`; update an aligned, in-range float region with `bufferSubData`; delete the buffer and release its handle.
-- Vertex-array lifecycle: create, bind, and delete WebGL2 vertex array objects through backend-local handles; unknown handles are rejected.
-- Float vertex input: enable an attribute and call `vertexAttribPointer` with 1–4 float components, a 0–255 byte stride, and a non-negative 4-byte-aligned offset. A bound array buffer is required.
-
-Unsupported clear bits fail with `UnsupportedOperationException`. Calls made before successful initialization fail with `IllegalStateException`. Invalid buffer input and invalid handles fail explicitly.
+- Clear color, color-buffer clear, and viewport.
+- Test primitive: compile/link shaders, configure a float attribute, and issue
+  `drawArrays(TRIANGLES)` using a real WebGL2 buffer.
+- Buffer lifecycle: create an `ARRAY_BUFFER` from non-empty float data using
+  `Float32Array` and `STATIC_DRAW`; backend-local handles; bind; aligned,
+  in-range float updates through `bufferSubData`; deletion.
+- Float vertex input: `enableVertexAttribArray` and `vertexAttribPointer`
+  with 1–4 float components, 0–255 byte stride, non-negative aligned offset.
+- Vertex-array lifecycle: create, bind, and delete WebGL2 VAOs through
+  backend-local handles.
+- Indexed smoke test: allocate a real `ELEMENT_ARRAY_BUFFER`, upload
+  `Uint16Array([0,1,2])`, configure a temporary VAO/VBO, issue
+  `drawElements(TRIANGLES, 3, UNSIGNED_SHORT, 0)`, check `getError()`, and
+  delete temporary resources in a `finally` block.
 
 ## Not implemented
 
-This is not an LWJGL OpenGL binding. General shader/program management, dynamic usage policies/indexed buffers, integer attributes and instancing, textures, framebuffers, uniforms, raster/depth/stencil/blend state, queries, synchronization, extension discovery, and desktop GL error/state compatibility remain open work.
+The indexed draw is a fixed smoke test, not a general index-buffer API.
+Arbitrary EBO allocation/binding/update, arbitrary draw parameters and
+program selection are not exposed. General shader/program management,
+integer attributes and instancing, textures, framebuffers, uniforms,
+raster/depth/stencil/blend state, queries, synchronization, extension
+discovery, and full desktop GL error/state compatibility remain open work.
+
+This is not an LWJGL OpenGL binding and does not claim Minecraft compatibility.
 
 ## Validation boundary
 
-JUnit tests cover clear-mask, buffer creation/update input, float vertex-attribute descriptor, and VAO-handle validation. The TeaVM CI build is needed to validate JavaScript and WebAssembly GC compilation. A browser runtime test is still required to validate actual rendering. No Minecraft 1.20.1 launch or compatibility claim is made.
+JUnit tests cover clear-mask, buffer input/update, float vertex-attribute,
+VAO-handle, and indexed-draw range validation. CI must validate Java
+compilation, JUnit execution, and TeaVM JavaScript/WebAssembly GC compilation.
+A browser runtime test must still verify pixels and resource cleanup. No
+Minecraft 1.20.1 launch or compatibility claim is made.
