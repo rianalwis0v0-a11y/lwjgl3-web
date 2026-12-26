@@ -1,0 +1,97 @@
+# LWJGL Browser — TeaVM bootstrap
+
+This is an isolated prototype module. It does **not** claim that desktop LWJGL
+bindings or arbitrary Minecraft builds run in a browser yet.
+
+## Goal
+
+Compile Java bytecode with TeaVM to WebAssembly GC (primary) and JavaScript
+(fallback), then provide browser implementations for the platform services
+that desktop LWJGL normally obtains through JNI and native libraries.
+
+## Build
+
+Requires JDK 17+ and Gradle 8. Run from this directory:
+
+```sh
+gradle build
+```
+
+The build compiles both TeaVM targets and creates a static site in
+`build/browserDist/`. Serve that directory over HTTP (not `file://`), for
+example:
+
+```sh
+python3 -m http.server 8000 --directory build/browserDist
+```
+
+Open `http://localhost:8000`. The page tries WebAssembly GC first and loads
+the JavaScript build if the Wasm runtime cannot be loaded.
+
+Generated compiler output is under `build/generated/teavm/`:
+- `wasm-gc/lwjgl-browser.wasm` and its runtime loader.
+- `js/lwjgl-browser.js`.
+
+## Current proof of concept
+
+- TeaVM WebAssembly GC and JavaScript compilation targets.
+- Java entry point compiled by TeaVM.
+- A small JSO bridge obtains a WebGL 2 context and draws a triangle.
+- Browser platform diagnostics for WebGL, pointer lock, gamepads, fullscreen and device pixel ratio.
+- Canvas backing-buffer sizing that accounts for the browser's device pixel ratio.
+- No desktop JNI/native library is loaded.
+
+## WebGL 2 graphics slice
+
+The graphics backend lives in `org.lwjglx.browser.gl`. It is a deliberately
+bounded Java-to-WebGL2 bridge, not a source- or binary-compatible LWJGL API.
+
+| Java API | WebGL2 operation | Status |
+|---|---|---|
+| `BrowserGL2.initialize(canvasId)` | `canvas.getContext("webgl2")` | Implemented |
+| `clearColor`, `clear(COLOR_BUFFER_BIT)`, `viewport` | Core context state/clear | Implemented; other clear bits rejected |
+| `createStaticArrayBuffer`, `bindArrayBuffer`, `updateArrayBuffer`, `deleteBuffer` | `createBuffer`, `bindBuffer(ARRAY_BUFFER)`, `bufferData`, `bufferSubData`, `deleteBuffer` | Implemented for backend-owned float buffers |
+| `configureFloatVertexAttribute` | `enableVertexAttribArray`, `vertexAttribPointer(FLOAT)` | Implemented for float attributes |
+| `createVertexArray`, `bindVertexArray`, `deleteVertexArray` | WebGL2 VAO lifecycle | Implemented with backend-local handles |
+| `drawTestTriangle` | Shader compile/link, vertex input, `drawArrays(TRIANGLES)` | Fixed smoke test |
+| `BrowserGL2IndexedDraw.drawTestIndexedTriangle` | Temporary VAO, VBO, EBO, `drawElements(TRIANGLES, UNSIGNED_SHORT)` | Fixed indexed smoke test; temporary resources are deleted |
+
+The indexed smoke test allocates a real `ELEMENT_ARRAY_BUFFER`, uploads three
+16-bit indices, configures vertex input, and issues `drawElements`. Its Java
+validation checks positive index count, 2-byte offset alignment, and the
+requested byte range. It is a focused execution proof, not a reusable indexed
+draw API: callers cannot yet supply arbitrary index data or programs.
+
+JUnit contract tests cover clear-mask validation, buffer input/update
+validation, float attribute descriptors, VAO handles, and indexed-draw range
+validation. Test source presence is not evidence that Gradle or TeaVM builds
+passed; consult the exact commit's CI result.
+
+### Deliberately unsupported
+
+This slice does not implement `org.lwjgl.opengl.GL11`, `GL13`, `GL20`,
+`GL30`, or `GL32`, and is not source/binary compatible with LWJGL. General
+shader/program management, arbitrary indexed buffers and draw calls, integer
+attributes, instancing, textures, framebuffer objects, uniforms,
+blending/depth/stencil state, queries, sync objects, extensions, complete GL
+error/state semantics, and desktop GL capability reporting remain
+unimplemented. Vulkan, native GL contexts, and desktop JNI are unsupported.
+
+Do not wire Minecraft rendering to this slice until the required API surface
+is extracted from the exact Minecraft 1.20.1 call paths and validated.
+
+## Planned browser backend layers
+
+1. `lwjgl-browser-core`: browser lifecycle, canvas sizing, event loop and errors.
+2. `lwjgl-glfw-browser`: GLFW-compatible window/input subset backed by DOM events,
+   Pointer Lock and Gamepad APIs.
+3. `lwjgl-opengl-browser`: OpenGL ES-compatible subset mapped to WebGL 2.
+4. `lwjgl-openal-browser`: audio subset mapped to Web Audio.
+5. TeaVM compatibility audit: replace JNI, Unsafe/native memory, reflection,
+   threads and APIs unsupported by the selected TeaVM backend.
+
+## Compatibility contract
+
+The browser backend will expose explicit capability checks. Unsupported desktop
+operations must fail with a descriptive exception; they must never silently
+pretend to work. Initial scope is a small Java demo, not full LWJGL API parity.

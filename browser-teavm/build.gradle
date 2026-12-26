@@ -1,0 +1,56 @@
+plugins {
+    id "java"
+    id "org.teavm" version "0.17.1"
+}
+
+group = "org.lwjglx"
+version = "0.1.0-SNAPSHOT"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+dependencies {
+    implementation teavm.libs.jsoApis
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+teavm {
+    all {
+        mainClass = "org.lwjglx.browser.demo.Main"
+    }
+    js {
+        targetFileName = "lwjgl-browser.js"
+    }
+    wasmGC {
+        targetFileName = "lwjgl-browser.wasm"
+    }
+}
+
+// Build both browser targets and assemble a directly servable static site.
+tasks.register("browserDist", Sync) {
+    dependsOn("generateJavaScript", "buildWasmGC")
+    destinationDir = layout.buildDirectory.dir("browserDist").get().asFile
+    from("src/main/webapp")
+    from(layout.buildDirectory.dir("generated/teavm/wasm-gc")) {
+        into("wasm-gc")
+    }
+    from(layout.buildDirectory.dir("generated/teavm/js")) {
+        into("js")
+    }
+}
+
+tasks.named("build") {
+    dependsOn("browserDist")
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+}
