@@ -43,39 +43,42 @@ Generated compiler output is under `build/generated/teavm/`:
 
 ## WebGL 2 graphics slice
 
-The first graphics slice lives in `org.lwjglx.browser.gl.BrowserGL2`.
-It owns one canvas WebGL 2 context and exposes this explicit, limited surface:
+The graphics backend lives in `org.lwjglx.browser.gl`. It is a deliberately
+bounded Java-to-WebGL2 bridge, not a source- or binary-compatible LWJGL API.
 
-| Java method | Browser mapping | Status |
+| Java API | WebGL2 operation | Status |
 |---|---|---|
-| `initialize(canvasId)` | `HTMLCanvasElement.getContext("webgl2")` | Implemented |
-| `clearColor(r,g,b,a)` | `WebGL2RenderingContext.clearColor` | Implemented |
-| `clear(COLOR_BUFFER_BIT)` | `WebGL2RenderingContext.clear` | Implemented; other clear bits throw |
-| `viewport(x,y,w,h)` | `WebGL2RenderingContext.viewport` | Implemented; negative dimensions rejected |
-| `createStaticArrayBuffer(float[])` | Create/bind `ARRAY_BUFFER`, upload `Float32Array` with `STATIC_DRAW` | Implemented; returns backend-local handle |
-| `bindArrayBuffer(handle)` | Bind a backend-owned buffer to `ARRAY_BUFFER` | Implemented |
-| `updateArrayBuffer(handle,offset,float[])` | Bind backend-owned buffer, validate byte range, call `bufferSubData(ARRAY_BUFFER, offset, Float32Array)` | Implemented; float-aligned in-range updates only |
-| `configureFloatVertexAttribute(index,components,stride,offset)` | Enable attribute and call `vertexAttribPointer(..., FLOAT, false, ...)` | Implemented; requires a bound array buffer |
-| `deleteBuffer(handle)` | `deleteBuffer` and release handle | Implemented for buffers created by this backend |
-| `createVertexArray()` | `createVertexArray` and return backend-local handle | Implemented |
-| `bindVertexArray(handle)` | Bind a backend-owned VAO | Implemented; unknown handles rejected |
-| `deleteVertexArray(handle)` | `deleteVertexArray` and release handle | Implemented for VAOs created by this backend |
-| `drawTestTriangle()` | Shader compile/link, buffer upload, vertex attribute setup, `drawArrays(TRIANGLES)` | Fixed smoke-test primitive |
+| `BrowserGL2.initialize(canvasId)` | `canvas.getContext("webgl2")` | Implemented |
+| `clearColor`, `clear(COLOR_BUFFER_BIT)`, `viewport` | Core context state/clear | Implemented; other clear bits rejected |
+| `createStaticArrayBuffer`, `bindArrayBuffer`, `updateArrayBuffer`, `deleteBuffer` | `createBuffer`, `bindBuffer(ARRAY_BUFFER)`, `bufferData`, `bufferSubData`, `deleteBuffer` | Implemented for backend-owned float buffers |
+| `configureFloatVertexAttribute` | `enableVertexAttribArray`, `vertexAttribPointer(FLOAT)` | Implemented for float attributes |
+| `createVertexArray`, `bindVertexArray`, `deleteVertexArray` | WebGL2 VAO lifecycle | Implemented with backend-local handles |
+| `drawTestTriangle` | Shader compile/link, vertex input, `drawArrays(TRIANGLES)` | Fixed smoke test |
+| `BrowserGL2IndexedDraw.drawTestIndexedTriangle` | Temporary VAO, VBO, EBO, `drawElements(TRIANGLES, UNSIGNED_SHORT)` | Fixed indexed smoke test; temporary resources are deleted |
 
-The JUnit contract tests cover clear-mask validation, buffer creation input, and buffer-update offset/input validation. The triangle path is a concrete WebGL2 call sequence, but it is
-not a reusable shader, vertex-array-object, texture, or draw-state API. The added buffer binding and float-attribute methods form a small reusable vertex-input slice; they do not expose VAO creation or the full LWJGL vertex-input API.
+The indexed smoke test allocates a real `ELEMENT_ARRAY_BUFFER`, uploads three
+16-bit indices, configures vertex input, and issues `drawElements`. Its Java
+validation checks positive index count, 2-byte offset alignment, and the
+requested byte range. It is a focused execution proof, not a reusable indexed
+draw API: callers cannot yet supply arbitrary index data or programs.
+
+JUnit contract tests cover clear-mask validation, buffer input/update
+validation, float attribute descriptors, VAO handles, and indexed-draw range
+validation. Test source presence is not evidence that Gradle or TeaVM builds
+passed; consult the exact commit's CI result.
 
 ### Deliberately unsupported
 
-This slice does not implement the `org.lwjgl.opengl.GL11`, `GL13`, `GL20`,
-`GL30`, or `GL32` classes and is not source/binary compatible with LWJGL.
-There is no general mapping yet for indexed buffers,
-vertex array objects, textures, framebuffer objects, uniforms,
-blending/depth/stencil state, queries, sync objects, extensions, GL error
-semantics, or desktop GL capability reporting. Vulkan, native GL contexts,
-and desktop JNI are unsupported. Do not wire Minecraft rendering to this
-slice until the required API surface is implemented and validated against the
-exact Minecraft 1.20.1 call surface.
+This slice does not implement `org.lwjgl.opengl.GL11`, `GL13`, `GL20`,
+`GL30`, or `GL32`, and is not source/binary compatible with LWJGL. General
+shader/program management, arbitrary indexed buffers and draw calls, integer
+attributes, instancing, textures, framebuffer objects, uniforms,
+blending/depth/stencil state, queries, sync objects, extensions, complete GL
+error/state semantics, and desktop GL capability reporting remain
+unimplemented. Vulkan, native GL contexts, and desktop JNI are unsupported.
+
+Do not wire Minecraft rendering to this slice until the required API surface
+is extracted from the exact Minecraft 1.20.1 call paths and validated.
 
 ## Planned browser backend layers
 
