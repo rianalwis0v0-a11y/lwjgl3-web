@@ -33,7 +33,7 @@ The current `org.lwjgl.glfw.GLFW` facade exposes a single-window subset:
 
 The browser implementation uses a canvas with id `lwjgl-canvas`. It does not support native monitor handles, shared contexts, multiple windows, Vulkan surfaces, arbitrary GLFW callbacks, clipboard, cursor modes/shapes, or full joystick semantics. Browser pointer lock remains subject to user-gesture policy.
 
-The current facade's `glfwSwapBuffers` maps to browser presentation semantics; it is not a native swap chain. `glfwSetWindowSize` applies CSS dimensions and device-pixel-ratio-aware canvas backing-store dimensions; `glfwGetFramebufferSize` reports physical backing-store pixels. `glfwCreateWindow` still does not apply its initial width/height arguments, and automatic resize observation/callbacks remain absent.
+The current facade's `glfwSwapBuffers` maps to browser presentation semantics; it is not a native swap chain. `glfwSetWindowSize` applies CSS dimensions and device-pixel-ratio-aware canvas backing-store dimensions; `glfwGetFramebufferSize` reports physical backing-store pixels. `glfwCreateWindow` now applies its initial positive width/height arguments to canvas CSS and the DPR-scaled backing store. Automatic resize observation/callbacks remain absent.
 
 ## Required follow-up audit
 
