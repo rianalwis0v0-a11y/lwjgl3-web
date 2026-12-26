@@ -18,6 +18,13 @@ public final class BrowserWebGL2 {
     public static final int COLOR_BUFFER_BIT = 0x4000;
     public static final int VERTEX_SHADER = 0x8B31;
     public static final int FRAGMENT_SHADER = 0x8B30;
+    public static final int TEXTURE_2D = 0x0DE1;
+    public static final int RGBA = 0x1908;
+    public static final int UNSIGNED_BYTE = 0x1401;
+    public static final int TEXTURE_MIN_FILTER = 0x2801;
+    public static final int TEXTURE_MAG_FILTER = 0x2800;
+    public static final int NEAREST = 0x2600;
+    public static final int LINEAR = 0x2601;
 
     private BrowserWebGL2() {
     }
@@ -190,6 +197,54 @@ public final class BrowserWebGL2 {
             h.objects.delete(buffer);
             """)
     public static native void deleteBuffer(int buffer);
+
+    @JSBody(script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            const object = h.gl.createTexture();
+            if (!object) return 0;
+            const id = h.next++;
+            h.objects.set(id, object);
+            return id;
+            """)
+    public static native int createTexture();
+
+    @JSBody(params = { "target", "texture" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(texture);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL texture handle: ' + texture);
+            h.gl.bindTexture(target, object);
+            """)
+    public static native void bindTexture(int target, int texture);
+
+    @JSBody(params = { "target", "parameter", "value" }, script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            h.gl.texParameteri(target, parameter, value);
+            """)
+    public static native void texParameteri(int target, int parameter, int value);
+
+    /**
+     * Uploads tightly packed RGBA8 pixels to the currently bound texture.
+     * The caller must provide exactly width * height * 4 bytes.
+     */
+    @JSBody(params = { "target", "width", "height", "pixels" }, script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            if (width < 0 || height < 0 || pixels.length !== width * height * 4) {
+                throw new Error('RGBA8 texture data length must equal width * height * 4');
+            }
+            h.gl.texImage2D(target, 0, h.gl.RGBA8, width, height, 0,
+                    h.gl.RGBA, h.gl.UNSIGNED_BYTE, new Uint8Array(pixels));
+            """)
+    public static native void texImage2DRgba8(int target, int width, int height, byte[] pixels);
+
+    @JSBody(params = { "texture" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(texture);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL texture handle: ' + texture);
+            h.gl.deleteTexture(object);
+            h.objects.delete(texture);
+            """)
+    public static native void deleteTexture(int texture);
 
     @JSBody(params = { "program", "name" }, script = """
             const h = window.__lwjglWebGL2, p = h && h.objects.get(program);
