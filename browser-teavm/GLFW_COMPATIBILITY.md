@@ -12,7 +12,7 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 | API | Browser behavior |
 |---|---|
 | `glfwInit` | Initializes the single `lwjgl-canvas` browser canvas |
-| `glfwCreateWindow` | Returns one opaque window handle; rejects monitor/share contexts. Requested dimensions are currently ignored; CSS controls the canvas size |
+| `glfwCreateWindow` | Returns one opaque window handle; rejects monitor/share contexts. validates and applies initial dimensions to canvas CSS and the DPR-scaled backing store |
 | `glfwDestroyWindow` | Requests browser window close |
 | `glfwWindowShouldClose` / `glfwSetWindowShouldClose` | Reads, sets, and clears browser close state |
 | `glfwSetWindowTitle` | Updates document title |
@@ -32,7 +32,7 @@ complete generated LWJGL GLFW class.
 
 ### Important compatibility boundaries
 
-- `glfwCreateWindow(width, height, ...)` does not resize the canvas; the page's CSS/layout owns its displayed dimensions. A framebuffer-size callback and high-DPI resize synchronization are not implemented.
+- `glfwCreateWindow(width, height, ...)` validates positive dimensions and applies them to canvas CSS and the device-pixel-ratio-scaled backing store before returning the window handle. A framebuffer-size callback and automatic resize observation are not implemented.
 - `glfwSetWindowShouldClose(window, false)` clears the close flag; `true` sets it. Destroying the only browser window requests close and does not create a replacement window.
 - The Java facade has the `org.lwjgl.glfw` package name but is not binary/source complete with upstream LWJGL. Its limited signatures must not be treated as a drop-in replacement for every Minecraft call site.
 
