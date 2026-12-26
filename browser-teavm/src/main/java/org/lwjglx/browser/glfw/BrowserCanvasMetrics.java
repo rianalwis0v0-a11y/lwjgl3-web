@@ -11,10 +11,15 @@ public final class BrowserCanvasMetrics {
     private BrowserCanvasMetrics() {
     }
 
-    public static void resize(int width, int height) {
+    /** Validates GLFW logical window dimensions without touching the DOM. */
+    public static void validateDimensions(int width, int height) {
         if (width <= 0 || height <= 0) {
             throw new IllegalArgumentException("window dimensions must be positive");
         }
+    }
+
+    public static void resize(int width, int height) {
+        validateDimensions(width, height);
         resizeHost(width, height);
     }
 
