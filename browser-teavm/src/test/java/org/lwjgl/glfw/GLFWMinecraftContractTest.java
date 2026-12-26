@@ -2,6 +2,7 @@ package org.lwjgl.glfw;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.lang.reflect.Method;
 import java.nio.DoubleBuffer;
@@ -16,6 +17,15 @@ import org.junit.jupiter.api.Test;
  * that the complete Minecraft client can run in a browser.
  */
 class GLFWMinecraftContractTest {
+    @Test
+    void rejectsInvalidInitialAndSubsequentWindowDimensions() {
+        assertThrows(IllegalArgumentException.class,
+                () -> org.lwjglx.browser.glfw.BrowserCanvasMetrics.validateDimensions(0, 480));
+        assertThrows(IllegalArgumentException.class,
+                () -> org.lwjglx.browser.glfw.BrowserCanvasMetrics.validateDimensions(640, -1));
+        org.lwjglx.browser.glfw.BrowserCanvasMetrics.validateDimensions(854, 480);
+    }
+
     @Test
     void exposesMinecraftRelevantInputConstants() {
         assertEquals(0, GLFW.GLFW_RELEASE);
@@ -36,6 +46,8 @@ class GLFWMinecraftContractTest {
         assertMethod("glfwInit");
         assertMethod("glfwCreateWindow", int.class, int.class, CharSequence.class,
                 long.class, long.class);
+        assertMethod("glfwSetWindowSize", long.class, int.class, int.class);
+        assertMethod("glfwGetFramebufferSize", long.class, IntBuffer.class, IntBuffer.class);
         assertMethod("glfwDestroyWindow", long.class);
         assertMethod("glfwWindowShouldClose", long.class);
         assertMethod("glfwSetWindowShouldClose", long.class, boolean.class);
