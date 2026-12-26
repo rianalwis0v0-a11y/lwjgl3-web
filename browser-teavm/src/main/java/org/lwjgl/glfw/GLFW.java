@@ -1,0 +1,212 @@
+package org.lwjgl.glfw;
+
+import java.nio.DoubleBuffer;
+import java.nio.IntBuffer;
+import java.nio.FloatBuffer;
+
+import org.lwjglx.browser.glfw.BrowserGLFW;
+
+/**
+ * A deliberately small, TeaVM-compatible GLFW facade for browser builds.
+ *
+ * <p>This class is not a complete replacement for LWJGL's generated GLFW
+ * bindings. It implements only the single-canvas window and polling subset
+ * listed in browser-teavm/GLFW_COMPATIBILITY.md. A browser window handle is
+ * the opaque value {@code 1}; native monitor, shared-context and multi-window
+ * behavior are not available.</p>
+ */
+public final class GLFW {
+    public static final int GLFW_RELEASE = BrowserGLFW.RELEASE;
+    public static final int GLFW_PRESS = BrowserGLFW.PRESS;
+    public static final int GLFW_REPEAT = BrowserGLFW.REPEAT;
+
+    public static final int GLFW_KEY_UNKNOWN = BrowserGLFW.KEY_UNKNOWN;
+    public static final int GLFW_KEY_SPACE = BrowserGLFW.KEY_SPACE;
+    public static final int GLFW_KEY_ESCAPE = BrowserGLFW.KEY_ESCAPE;
+    public static final int GLFW_KEY_ENTER = BrowserGLFW.KEY_ENTER;
+    public static final int GLFW_KEY_TAB = BrowserGLFW.KEY_TAB;
+    public static final int GLFW_KEY_BACKSPACE = BrowserGLFW.KEY_BACKSPACE;
+    public static final int GLFW_KEY_RIGHT = BrowserGLFW.KEY_RIGHT;
+    public static final int GLFW_KEY_LEFT = BrowserGLFW.KEY_LEFT;
+    public static final int GLFW_KEY_DOWN = BrowserGLFW.KEY_DOWN;
+    public static final int GLFW_KEY_UP = BrowserGLFW.KEY_UP;
+    public static final int GLFW_KEY_A = BrowserGLFW.KEY_A;
+    public static final int GLFW_KEY_D = BrowserGLFW.KEY_D;
+    public static final int GLFW_KEY_S = BrowserGLFW.KEY_S;
+    public static final int GLFW_KEY_W = BrowserGLFW.KEY_W;
+    public static final int GLFW_KEY_LEFT_SHIFT = BrowserGLFW.KEY_LEFT_SHIFT;
+    public static final int GLFW_KEY_LEFT_CONTROL = BrowserGLFW.KEY_LEFT_CONTROL;
+    public static final int GLFW_KEY_LEFT_ALT = BrowserGLFW.KEY_LEFT_ALT;
+    public static final int GLFW_KEY_RIGHT_SHIFT = BrowserGLFW.KEY_RIGHT_SHIFT;
+    public static final int GLFW_KEY_RIGHT_CONTROL = BrowserGLFW.KEY_RIGHT_CONTROL;
+    public static final int GLFW_KEY_RIGHT_ALT = BrowserGLFW.KEY_RIGHT_ALT;
+    public static final int GLFW_KEY_F1 = BrowserGLFW.KEY_F1;
+    public static final int GLFW_KEY_F2 = BrowserGLFW.KEY_F2;
+    public static final int GLFW_KEY_F3 = BrowserGLFW.KEY_F3;
+    public static final int GLFW_KEY_F4 = BrowserGLFW.KEY_F4;
+    public static final int GLFW_KEY_F5 = BrowserGLFW.KEY_F5;
+    public static final int GLFW_KEY_F6 = BrowserGLFW.KEY_F6;
+    public static final int GLFW_KEY_F7 = BrowserGLFW.KEY_F7;
+    public static final int GLFW_KEY_F8 = BrowserGLFW.KEY_F8;
+    public static final int GLFW_KEY_F9 = BrowserGLFW.KEY_F9;
+    public static final int GLFW_KEY_F10 = BrowserGLFW.KEY_F10;
+    public static final int GLFW_KEY_F11 = BrowserGLFW.KEY_F11;
+    public static final int GLFW_KEY_F12 = BrowserGLFW.KEY_F12;
+
+    public static final int GLFW_MOUSE_BUTTON_1 = BrowserGLFW.MOUSE_BUTTON_1;
+    public static final int GLFW_MOUSE_BUTTON_2 = BrowserGLFW.MOUSE_BUTTON_2;
+    public static final int GLFW_MOUSE_BUTTON_3 = BrowserGLFW.MOUSE_BUTTON_3;
+
+    private static final long BROWSER_WINDOW = 1L;
+    private static final String CANVAS_ID = "lwjgl-canvas";
+    private static boolean initialized;
+
+    private GLFW() {
+    }
+
+    /** Initializes the one canvas-backed browser window. */
+    public static boolean glfwInit() {
+        initialized = BrowserGLFW.init(CANVAS_ID, "Minecraft");
+        return initialized;
+    }
+
+    /** Creates the single browser window; monitor and share must be zero. */
+    public static long glfwCreateWindow(int width, int height, CharSequence title,
+            long monitor, long share) {
+        if (monitor != 0L || share != 0L) {
+            throw new UnsupportedOperationException(
+                    "Browser GLFW supports one canvas window and no monitor/share contexts");
+        }
+        if (!initialized && !glfwInit()) {
+            return 0L;
+        }
+        // GLFW's initial dimensions are part of window creation, not a later
+        // CSS/layout concern. Validate and apply them before exposing the handle.
+        org.lwjglx.browser.glfw.BrowserCanvasMetrics.resize(width, height);
+        BrowserGLFW.setWindowTitle(title == null ? "Minecraft" : title.toString());
+        return BROWSER_WINDOW;
+    }
+
+    public static void glfwDestroyWindow(long window) {
+        requireWindow(window);
+        BrowserGLFW.requestClose();
+    }
+
+    public static boolean glfwWindowShouldClose(long window) {
+        requireWindow(window);
+        return BrowserGLFW.windowShouldClose();
+    }
+
+    public static void glfwSetWindowShouldClose(long window, boolean value) {
+        requireWindow(window);
+        BrowserGLFW.setWindowShouldClose(value);
+    }
+
+    public static void glfwSetWindowTitle(long window, CharSequence title) {
+        requireWindow(window);
+        BrowserGLFW.setWindowTitle(title == null ? "" : title.toString());
+    }
+
+    /** Returns monotonic elapsed time in seconds, matching GLFW's clock contract. */
+    public static double glfwGetTime() {
+        requireInitialized();
+        return org.lwjglx.browser.glfw.BrowserClock.getTime();
+    }
+
+    /** Resets the browser-backed GLFW clock to the supplied non-negative seconds. */
+    public static void glfwSetTime(double time) {
+        requireInitialized();
+        org.lwjglx.browser.glfw.BrowserClock.setTime(time);
+    }
+
+    public static void glfwPollEvents() {
+        requireInitialized();
+        BrowserGLFW.pollEvents();
+    }
+
+    public static void glfwSwapBuffers(long window) {
+        requireWindow(window);
+        BrowserGLFW.swapBuffers();
+    }
+
+    public static int glfwGetKey(long window, int key) {
+        requireWindow(window);
+        return BrowserGLFW.getKey(key);
+    }
+
+    public static int glfwGetMouseButton(long window, int button) {
+        requireWindow(window);
+        return BrowserGLFW.getMouseButton(button);
+    }
+
+    public static void glfwGetWindowSize(long window, IntBuffer width, IntBuffer height) {
+        requireWindow(window);
+        if (width != null) {
+            width.put(width.position(), BrowserGLFW.getWindowWidth());
+        }
+        if (height != null) {
+            height.put(height.position(), BrowserGLFW.getWindowHeight());
+        }
+    }
+
+    /**
+     * Sets the single canvas window's logical CSS dimensions. The browser
+     * backing store is resized separately using devicePixelRatio.
+     */
+    public static void glfwSetWindowSize(long window, int width, int height) {
+        requireWindow(window);
+        org.lwjglx.browser.glfw.BrowserCanvasMetrics.resize(width, height);
+    }
+
+    /** Writes the browser device-pixel ratio for both window axes. */
+    public static void glfwGetWindowContentScale(long window, FloatBuffer xscale, FloatBuffer yscale) {
+        requireWindow(window);
+        float scale = org.lwjglx.browser.glfw.BrowserCanvasMetrics.contentScale();
+        if (xscale != null) {
+            xscale.put(xscale.position(), scale);
+        }
+        if (yscale != null) {
+            yscale.put(yscale.position(), scale);
+        }
+    }
+
+    /** Writes physical drawing-buffer dimensions, not CSS window dimensions. */
+    public static void glfwGetFramebufferSize(long window, IntBuffer width, IntBuffer height) {
+        requireWindow(window);
+        if (width != null) {
+            width.put(width.position(), org.lwjglx.browser.glfw.BrowserCanvasMetrics.framebufferWidth());
+        }
+        if (height != null) {
+            height.put(height.position(), org.lwjglx.browser.glfw.BrowserCanvasMetrics.framebufferHeight());
+        }
+    }
+
+    public static void glfwGetCursorPos(long window, DoubleBuffer x, DoubleBuffer y) {
+        requireWindow(window);
+        if (x != null) {
+            x.put(x.position(), BrowserGLFW.getCursorX());
+        }
+        if (y != null) {
+            y.put(y.position(), BrowserGLFW.getCursorY());
+        }
+    }
+
+    /** Requests Pointer Lock; browsers require this to follow a user gesture. */
+    public static void glfwRequestPointerLock(long window) {
+        requireWindow(window);
+        BrowserGLFW.requestPointerLock();
+    }
+
+    private static void requireInitialized() {
+        if (!initialized) {
+            throw new IllegalStateException("Call glfwInit() before using browser GLFW");
+        }
+    }
+
+    private static void requireWindow(long window) {
+        requireInitialized();
+        if (window != BROWSER_WINDOW) {
+            throw new IllegalArgumentException("Unknown browser GLFW window handle: " + window);
+        }
+    }
+}

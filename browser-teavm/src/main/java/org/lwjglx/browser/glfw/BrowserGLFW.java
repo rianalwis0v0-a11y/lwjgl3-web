@@ -129,8 +129,13 @@ public final class BrowserGLFW {
     }
 
     public static void requestClose() {
+        setWindowShouldClose(true);
+    }
+
+    /** Sets the browser window close flag, including clearing a prior request. */
+    public static void setWindowShouldClose(boolean value) {
         requireInitialized();
-        setHostShouldClose(true);
+        setHostShouldClose(value);
     }
 
     public static void setWindowTitle(String title) {
