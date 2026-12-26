@@ -17,12 +17,13 @@
 
 `org.lwjglx.browser.opengl.BrowserWebGL2` provides a narrow, real WebGL 2
 command surface for context creation, viewport/clear, shader compilation,
-program linking, buffer upload, vertex attributes and array draws. It uses
+program linking, buffer upload, RGBA8 texture creation/upload, vertex attributes
+and array draws. It uses
 browser-managed opaque handles rather than pretending WebGL objects are native
 pointers. It is not a drop-in implementation of LWJGL's generated OpenGL
-classes, is now exercised by the triangle smoke test through Java calls, and does not cover textures,
-uniforms, indexed draws, framebuffer objects, state queries or resource
-deletion.
+classes, is now exercised by the triangle smoke test through Java calls, and does not cover uniforms, indexed draws, framebuffer objects, state queries,
+texture formats beyond tightly packed RGBA8, mipmap generation or general
+OpenGL state tracking.
 
 ## Deliberate differences from desktop GLFW
 
