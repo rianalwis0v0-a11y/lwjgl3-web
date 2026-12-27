@@ -54,7 +54,8 @@ bounded Java-to-WebGL2 bridge, not a source- or binary-compatible LWJGL API.
 | `configureFloatVertexAttribute` | `enableVertexAttribArray`, `vertexAttribPointer(FLOAT)` | Implemented for float attributes |
 | `createVertexArray`, `bindVertexArray`, `deleteVertexArray` | WebGL2 VAO lifecycle | Implemented with backend-local handles |
 | `drawTestTriangle` | Shader compile/link, vertex input, `drawArrays(TRIANGLES)` | Fixed smoke test |
-| `BrowserGL2IndexedDraw.drawTestIndexedTriangle` | Temporary VAO, VBO, EBO, `drawElements(TRIANGLES, UNSIGNED_SHORT)` | Fixed indexed smoke test; temporary resources are deleted |\n| `createElementArrayBuffer`, `updateElementArrayBuffer`, `drawTriangles`, `deleteElementArrayBuffer` | EBO lifecycle, `bufferSubData`, `drawElements(TRIANGLES, count, UNSIGNED_SHORT, offset)` | Reusable unsigned-short triangle-list path; caller supplies current program and VAO/vertex input |
+| `BrowserGL2IndexedDraw.drawTestIndexedTriangle` | Temporary VAO, VBO, EBO, `drawElements(TRIANGLES, UNSIGNED_SHORT)` | Fixed indexed smoke test; temporary resources are deleted |
+| `createElementArrayBuffer`, `updateElementArrayBuffer`, `drawTriangles`, `deleteElementArrayBuffer` | EBO lifecycle, `bufferSubData`, `drawElements(TRIANGLES, count, UNSIGNED_SHORT, offset)` | Reusable unsigned-short triangle-list path; caller supplies current program and VAO/vertex input |
 
 The indexed smoke test allocates a real `ELEMENT_ARRAY_BUFFER`, uploads three
 16-bit indices, configures vertex input, and issues `drawElements`. A separate
