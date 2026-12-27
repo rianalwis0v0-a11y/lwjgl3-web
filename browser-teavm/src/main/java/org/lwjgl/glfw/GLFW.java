@@ -132,6 +132,8 @@ public final class GLFW {
     public static final int GLFW_MOUSE_BUTTON_1 = BrowserGLFW.MOUSE_BUTTON_1;
     public static final int GLFW_MOUSE_BUTTON_2 = BrowserGLFW.MOUSE_BUTTON_2;
     public static final int GLFW_MOUSE_BUTTON_3 = BrowserGLFW.MOUSE_BUTTON_3;
+    public static final int GLFW_MOUSE_BUTTON_4 = 3;
+    public static final int GLFW_MOUSE_BUTTON_5 = 4;
 
     private static final long BROWSER_WINDOW = 1L;
     private static final String CANVAS_ID = "lwjgl-canvas";
