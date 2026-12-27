@@ -118,7 +118,7 @@ public final class BrowserGL2Program {
             const programs = window.__lwjglWebGL2Programs;
             if (!gl || !programs || !programs.has(handle)) return false;
             gl.useProgram(programs.get(handle));
-            return gl.getError() === gl.NO_ERROR;
+            return true;
             """)
     private static native boolean hostUseProgram(int handle);
 
