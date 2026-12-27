@@ -57,10 +57,12 @@ bounded Java-to-WebGL2 bridge, not a source- or binary-compatible LWJGL API.
 | `BrowserGL2IndexedDraw.drawTestIndexedTriangle` | Temporary VAO, VBO, EBO, `drawElements(TRIANGLES, UNSIGNED_SHORT)` | Fixed indexed smoke test; temporary resources are deleted |\n| `createElementArrayBuffer`, `updateElementArrayBuffer`, `drawTriangles`, `deleteElementArrayBuffer` | EBO lifecycle, `bufferSubData`, `drawElements(TRIANGLES, count, UNSIGNED_SHORT, offset)` | Reusable unsigned-short triangle-list path; caller supplies current program and VAO/vertex input |
 
 The indexed smoke test allocates a real `ELEMENT_ARRAY_BUFFER`, uploads three
-16-bit indices, configures vertex input, and issues `drawElements`. Its Java
-validation checks positive index count, 2-byte offset alignment, and the
-requested byte range. It is a focused execution proof, not a reusable indexed
-draw API: callers cannot yet supply arbitrary index data or programs.
+16-bit indices, configures vertex input, and issues `drawElements`. A separate
+reusable path now supports backend-owned unsigned-short EBO creation, aligned
+in-range updates, triangle-list drawing with caller-provided count/byte offset,
+and deletion. The draw operation rebinds the requested EBO to the currently
+bound VAO; the caller must supply a compatible program and vertex-input state.
+Other index widths and primitive modes remain unsupported.
 
 JUnit contract tests cover clear-mask validation, buffer input/update
 validation, float attribute descriptors, VAO handles, and indexed-draw range
@@ -71,8 +73,8 @@ passed; consult the exact commit's CI result.
 
 This slice does not implement `org.lwjgl.opengl.GL11`, `GL13`, `GL20`,
 `GL30`, or `GL32`, and is not source/binary compatible with LWJGL. General
-shader/program management, arbitrary indexed buffers and draw calls, integer
-attributes, instancing, textures, framebuffer objects, uniforms,
+shader/program management, arbitrary indexed draw modes and byte/32-bit index
+types, integer attributes, instancing, textures, framebuffer objects, uniforms,
 blending/depth/stencil state, queries, sync objects, extensions, complete GL
 error/state semantics, and desktop GL capability reporting remain
 unimplemented. Vulkan, native GL contexts, and desktop JNI are unsupported.
