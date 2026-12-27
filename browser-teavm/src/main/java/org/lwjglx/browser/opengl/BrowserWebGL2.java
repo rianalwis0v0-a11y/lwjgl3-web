@@ -25,6 +25,7 @@ public final class BrowserWebGL2 {
     public static final int TEXTURE_MAG_FILTER = 0x2800;
     public static final int NEAREST = 0x2600;
     public static final int LINEAR = 0x2601;
+    public static final int FALSE = 0;
 
     private BrowserWebGL2() {
     }
@@ -245,6 +246,47 @@ public final class BrowserWebGL2 {
             h.objects.delete(texture);
             """)
     public static native void deleteTexture(int texture);
+
+
+    /**
+     * Returns an opaque handle for a linked program's uniform location.
+     * A zero result represents an inactive or missing uniform.
+     */
+    @JSBody(params = { "program", "name" }, script = """
+            const h = window.__lwjglWebGL2, p = h && h.objects.get(program);
+            if (!h || !h.gl || !p) throw new Error('Invalid WebGL program handle: ' + program);
+            const location = h.gl.getUniformLocation(p, name);
+            if (location === null) return 0;
+            const id = h.next++;
+            h.objects.set(id, location);
+            return id;
+            """)
+    public static native int getUniformLocation(int program, String name);
+
+    @JSBody(params = { "location", "value" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(location);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL uniform handle: ' + location);
+            h.gl.uniform1i(object, value);
+            """)
+    public static native void uniform1i(int location, int value);
+
+    @JSBody(params = { "location", "value" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(location);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL uniform handle: ' + location);
+            h.gl.uniform1f(object, value);
+            """)
+    public static native void uniform1f(int location, float value);
+
+    /** Uploads one column-major 4x4 matrix to the currently active program. */
+    @JSBody(params = { "location", "values" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(location);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL uniform handle: ' + location);
+            if (values.length !== 16) {
+                throw new Error('A mat4 uniform requires exactly 16 float values');
+            }
+            h.gl.uniformMatrix4fv(object, false, new Float32Array(values));
+            """)
+    public static native void uniformMatrix4fv(int location, float[] values);
 
     @JSBody(params = { "program", "name" }, script = """
             const h = window.__lwjglWebGL2, p = h && h.objects.get(program);
