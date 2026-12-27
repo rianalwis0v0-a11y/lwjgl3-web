@@ -36,6 +36,15 @@ class GLFWMinecraftContractTest {
         assertEquals(65, GLFW.GLFW_KEY_A);
         assertEquals(83, GLFW.GLFW_KEY_S);
         assertEquals(68, GLFW.GLFW_KEY_D);
+        assertEquals(48, GLFW.GLFW_KEY_0);
+        assertEquals(57, GLFW.GLFW_KEY_9);
+        assertEquals(66, GLFW.GLFW_KEY_B);
+        assertEquals(90, GLFW.GLFW_KEY_Z);
+        assertEquals(44, GLFW.GLFW_KEY_COMMA);
+        assertEquals(61, GLFW.GLFW_KEY_EQUAL);
+        assertEquals(261, GLFW.GLFW_KEY_DELETE);
+        assertEquals(268, GLFW.GLFW_KEY_HOME);
+        assertEquals(269, GLFW.GLFW_KEY_END);
         assertEquals(0, GLFW.GLFW_MOUSE_BUTTON_1);
         assertEquals(1, GLFW.GLFW_MOUSE_BUTTON_2);
         assertEquals(2, GLFW.GLFW_MOUSE_BUTTON_3);
