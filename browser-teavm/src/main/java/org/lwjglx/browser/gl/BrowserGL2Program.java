@@ -54,7 +54,11 @@ public final class BrowserGL2Program {
     public static int getUniformLocation(int programHandle, String name) {
         validateProgramHandle(programHandle);
         validateName(name);
-        return hostGetUniformLocation(programHandle, name);
+        int handle = hostGetUniformLocation(programHandle, name);
+        if (handle < 0) {
+            throw new IllegalArgumentException("unknown or deleted BrowserGL2 program handle: " + programHandle);
+        }
+        return handle;
     }
 
     /** Uploads one float to a uniform belonging to the currently bound program. */
@@ -201,7 +205,7 @@ public final class BrowserGL2Program {
     @JSBody(params = { "programHandle", "name" }, script = """
             const gl = window.__lwjglWebGL2;
             const programs = window.__lwjglWebGL2Programs;
-            if (!gl || !programs || !programs.has(programHandle)) return 0;
+            if (!gl || !programs || !programs.has(programHandle)) return -1;
             const program = programs.get(programHandle);
             const location = gl.getUniformLocation(program, name);
             if (location === null) return 0;
