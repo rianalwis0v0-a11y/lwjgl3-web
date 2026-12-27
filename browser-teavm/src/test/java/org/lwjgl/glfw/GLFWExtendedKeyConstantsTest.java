@@ -36,4 +36,12 @@ class GLFWExtendedKeyConstantsTest {
         assertEquals(335, GLFW.GLFW_KEY_KP_ENTER);
         assertEquals(336, GLFW.GLFW_KEY_KP_EQUAL);
     }
+    @Test
+    void exposesFiveBrowserMouseButtonsWithGlfwIndices() {
+        assertEquals(0, GLFW.GLFW_MOUSE_BUTTON_1);
+        assertEquals(1, GLFW.GLFW_MOUSE_BUTTON_2);
+        assertEquals(2, GLFW.GLFW_MOUSE_BUTTON_3);
+        assertEquals(3, GLFW.GLFW_MOUSE_BUTTON_4);
+        assertEquals(4, GLFW.GLFW_MOUSE_BUTTON_5);
+    }
 }
