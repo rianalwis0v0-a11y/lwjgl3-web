@@ -37,9 +37,8 @@ and `BrowserGL2IndexedDraw`.
 The reusable indexed path is deliberately narrow: it supports
 `UNSIGNED_SHORT` indices and `TRIANGLES` only. The caller must already have a
 compatible shader program and VAO/vertex-input configuration bound. Arbitrary
-primitive modes, byte/32-bit index types, uniform and attribute-location lookup, uniform uploads, shader objects exposed independently,
-integer attributes and instancing, textures, framebuffers, uniforms,
-raster/depth/stencil/blend state, queries, synchronization, extension
+primitive modes, byte/32-bit index types, uniform and attribute-location lookup, uniform uploads, integer attributes
+and instancing, textures, framebuffers, raster/depth/stencil/blend state, queries, synchronization, extension
 discovery, and full desktop GL error/state compatibility remain open work.
 
 This is not an LWJGL OpenGL binding and does not claim Minecraft compatibility.
@@ -47,8 +46,8 @@ This is not an LWJGL OpenGL binding and does not claim Minecraft compatibility.
 ## Validation boundary
 
 JUnit tests cover clear-mask, float buffer input/update, float vertex-attribute,
-VAO-handle, unsigned-short element-buffer input/update, and indexed-draw range
-validation. CI must validate Java compilation, JUnit execution, and TeaVM
+VAO-handle, unsigned-short element-buffer input/update, indexed-draw range,
+and non-empty shader-source validation. CI must validate Java compilation, JUnit execution, and TeaVM
 JavaScript/WebAssembly GC compilation. A browser runtime test must still verify
 pixels, EBO/VAO state interactions, and resource cleanup. No Minecraft 1.20.1
 launch or compatibility claim is made.
