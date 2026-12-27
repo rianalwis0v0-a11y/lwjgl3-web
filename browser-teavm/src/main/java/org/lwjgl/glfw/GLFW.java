@@ -88,6 +88,34 @@ public final class GLFW {
     public static final int GLFW_KEY_RIGHT_SHIFT = BrowserGLFW.KEY_RIGHT_SHIFT;
     public static final int GLFW_KEY_RIGHT_CONTROL = BrowserGLFW.KEY_RIGHT_CONTROL;
     public static final int GLFW_KEY_RIGHT_ALT = BrowserGLFW.KEY_RIGHT_ALT;
+
+    // BrowserGLFW already translates these physical keys to KeyboardEvent.code.
+    // Expose the matching upstream GLFW constants rather than leaving the
+    // working adapter inaccessible through the public compatibility facade.
+    public static final int GLFW_KEY_CAPS_LOCK = BrowserGLFW.KEY_CAPS_LOCK;
+    public static final int GLFW_KEY_PRINT_SCREEN = BrowserGLFW.KEY_PRINT_SCREEN;
+    public static final int GLFW_KEY_SCROLL_LOCK = BrowserGLFW.KEY_SCROLL_LOCK;
+    public static final int GLFW_KEY_NUM_LOCK = BrowserGLFW.KEY_NUM_LOCK;
+    public static final int GLFW_KEY_PAUSE = BrowserGLFW.KEY_PAUSE;
+    public static final int GLFW_KEY_INSERT = BrowserGLFW.KEY_INSERT;
+    public static final int GLFW_KEY_KP_0 = BrowserGLFW.KEY_KP_0;
+    public static final int GLFW_KEY_KP_1 = BrowserGLFW.KEY_KP_1;
+    public static final int GLFW_KEY_KP_2 = BrowserGLFW.KEY_KP_2;
+    public static final int GLFW_KEY_KP_3 = BrowserGLFW.KEY_KP_3;
+    public static final int GLFW_KEY_KP_4 = BrowserGLFW.KEY_KP_4;
+    public static final int GLFW_KEY_KP_5 = BrowserGLFW.KEY_KP_5;
+    public static final int GLFW_KEY_KP_6 = BrowserGLFW.KEY_KP_6;
+    public static final int GLFW_KEY_KP_7 = BrowserGLFW.KEY_KP_7;
+    public static final int GLFW_KEY_KP_8 = BrowserGLFW.KEY_KP_8;
+    public static final int GLFW_KEY_KP_9 = BrowserGLFW.KEY_KP_9;
+    public static final int GLFW_KEY_KP_DECIMAL = BrowserGLFW.KEY_KP_DECIMAL;
+    public static final int GLFW_KEY_KP_DIVIDE = BrowserGLFW.KEY_KP_DIVIDE;
+    public static final int GLFW_KEY_KP_MULTIPLY = BrowserGLFW.KEY_KP_MULTIPLY;
+    public static final int GLFW_KEY_KP_SUBTRACT = BrowserGLFW.KEY_KP_SUBTRACT;
+    public static final int GLFW_KEY_KP_ADD = BrowserGLFW.KEY_KP_ADD;
+    public static final int GLFW_KEY_KP_ENTER = BrowserGLFW.KEY_KP_ENTER;
+    public static final int GLFW_KEY_KP_EQUAL = BrowserGLFW.KEY_KP_EQUAL;
+
     public static final int GLFW_KEY_F1 = BrowserGLFW.KEY_F1;
     public static final int GLFW_KEY_F2 = BrowserGLFW.KEY_F2;
     public static final int GLFW_KEY_F3 = BrowserGLFW.KEY_F3;
