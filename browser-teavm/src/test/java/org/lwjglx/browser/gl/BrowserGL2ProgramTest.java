@@ -9,7 +9,7 @@ final class BrowserGL2ProgramTest {
     @Test
     void acceptsNonBlankShaderSources() {
         assertDoesNotThrow(() -> BrowserGL2Program.validateShaderSource(
-                "#version 300 es\\nvoid main() { gl_Position = vec4(0.0); }", "vertex"));
+                "#version 300 es\nvoid main() { gl_Position = vec4(0.0); }", "vertex"));
     }
 
     @Test
@@ -21,7 +21,7 @@ final class BrowserGL2ProgramTest {
     @Test
     void rejectsBlankFragmentSource() {
         assertThrows(IllegalArgumentException.class,
-                () -> BrowserGL2Program.validateShaderSource("  \\n  ", "fragment"));
+                () -> BrowserGL2Program.validateShaderSource("  \n  ", "fragment"));
     }
 
     @Test
