@@ -36,6 +36,52 @@ public final class BrowserGL2Program {
         }
     }
 
+    /** Returns the linked program's attribute location, or -1 when inactive/absent. */
+    public static int getAttributeLocation(int programHandle, String name) {
+        validateProgramHandle(programHandle);
+        validateName(name);
+        int location = hostGetAttributeLocation(programHandle, name);
+        if (location == -2) {
+            throw new IllegalArgumentException("unknown or deleted BrowserGL2 program handle: " + programHandle);
+        }
+        return location;
+    }
+
+    /**
+     * Returns a backend-local uniform location handle, or 0 when the uniform
+     * is absent or inactive. The returned handle is not a native GL location.
+     */
+    public static int getUniformLocation(int programHandle, String name) {
+        validateProgramHandle(programHandle);
+        validateName(name);
+        return hostGetUniformLocation(programHandle, name);
+    }
+
+    /** Uploads one float to a uniform belonging to the currently bound program. */
+    public static void uniform1f(int locationHandle, float value) {
+        validateUniformHandle(locationHandle);
+        if (!hostUniform1f(locationHandle, value)) {
+            throw new IllegalArgumentException("uniform handle is invalid or its program is not current");
+        }
+    }
+
+    /** Uploads four floats to a uniform belonging to the currently bound program. */
+    public static void uniform4f(int locationHandle, float x, float y, float z, float w) {
+        validateUniformHandle(locationHandle);
+        if (!hostUniform4f(locationHandle, x, y, z, w)) {
+            throw new IllegalArgumentException("uniform handle is invalid or its program is not current");
+        }
+    }
+
+    /** Uploads one column-major 4x4 matrix (16 floats) without transposition. */
+    public static void uniformMatrix4fv(int locationHandle, float[] values) {
+        validateUniformHandle(locationHandle);
+        validateMatrix4(values);
+        if (!hostUniformMatrix4fv(locationHandle, values)) {
+            throw new IllegalArgumentException("uniform handle is invalid or its program is not current");
+        }
+    }
+
     /** Deletes a program created by createProgram. */
     public static void deleteProgram(int handle) {
         if (handle <= 0) {
@@ -43,6 +89,26 @@ public final class BrowserGL2Program {
         }
         if (!hostDeleteProgram(handle)) {
             throw new IllegalArgumentException("unknown or already deleted BrowserGL2 program handle: " + handle);
+        }
+    }
+
+    static void validateProgramHandle(int handle) {
+        if (handle <= 0) throw new IllegalArgumentException("program handle must be positive");
+    }
+
+    static void validateUniformHandle(int handle) {
+        if (handle <= 0) throw new IllegalArgumentException("uniform handle must be positive");
+    }
+
+    static void validateName(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("shader variable name must not be null or blank");
+        }
+    }
+
+    static void validateMatrix4(float[] values) {
+        if (values == null || values.length != 16) {
+            throw new IllegalArgumentException("mat4 uniform requires exactly 16 floats");
         }
     }
 
@@ -97,6 +163,8 @@ public final class BrowserGL2Program {
                     return 0;
                 }
                 const programs = window.__lwjglWebGL2Programs || (window.__lwjglWebGL2Programs = new Map());
+                window.__lwjglWebGL2Uniforms = window.__lwjglWebGL2Uniforms || new Map();
+                window.__lwjglWebGL2NextUniform = window.__lwjglWebGL2NextUniform || 1;
                 const handle = window.__lwjglWebGL2NextProgram || 1;
                 window.__lwjglWebGL2NextProgram = handle + 1;
                 programs.set(handle, program);
@@ -122,6 +190,62 @@ public final class BrowserGL2Program {
             """)
     private static native boolean hostUseProgram(int handle);
 
+    @JSBody(params = { "programHandle", "name" }, script = """
+            const gl = window.__lwjglWebGL2;
+            const programs = window.__lwjglWebGL2Programs;
+            if (!gl || !programs || !programs.has(programHandle)) return -2;
+            return gl.getAttribLocation(programs.get(programHandle), name);
+            """)
+    private static native int hostGetAttributeLocation(int programHandle, String name);
+
+    @JSBody(params = { "programHandle", "name" }, script = """
+            const gl = window.__lwjglWebGL2;
+            const programs = window.__lwjglWebGL2Programs;
+            if (!gl || !programs || !programs.has(programHandle)) return 0;
+            const program = programs.get(programHandle);
+            const location = gl.getUniformLocation(program, name);
+            if (location === null) return 0;
+            const uniforms = window.__lwjglWebGL2Uniforms || (window.__lwjglWebGL2Uniforms = new Map());
+            const handle = window.__lwjglWebGL2NextUniform || 1;
+            window.__lwjglWebGL2NextUniform = handle + 1;
+            uniforms.set(handle, { program: program, location: location });
+            return handle;
+            """)
+    private static native int hostGetUniformLocation(int programHandle, String name);
+
+    @JSBody(params = { "handle", "value" }, script = """
+            const gl = window.__lwjglWebGL2;
+            const uniforms = window.__lwjglWebGL2Uniforms;
+            if (!gl || !uniforms || !uniforms.has(handle)) return false;
+            const entry = uniforms.get(handle);
+            if (gl.getParameter(gl.CURRENT_PROGRAM) !== entry.program) return false;
+            gl.uniform1f(entry.location, value);
+            return true;
+            """)
+    private static native boolean hostUniform1f(int handle, float value);
+
+    @JSBody(params = { "handle", "x", "y", "z", "w" }, script = """
+            const gl = window.__lwjglWebGL2;
+            const uniforms = window.__lwjglWebGL2Uniforms;
+            if (!gl || !uniforms || !uniforms.has(handle)) return false;
+            const entry = uniforms.get(handle);
+            if (gl.getParameter(gl.CURRENT_PROGRAM) !== entry.program) return false;
+            gl.uniform4f(entry.location, x, y, z, w);
+            return true;
+            """)
+    private static native boolean hostUniform4f(int handle, float x, float y, float z, float w);
+
+    @JSBody(params = { "handle", "values" }, script = """
+            const gl = window.__lwjglWebGL2;
+            const uniforms = window.__lwjglWebGL2Uniforms;
+            if (!gl || !uniforms || !uniforms.has(handle)) return false;
+            const entry = uniforms.get(handle);
+            if (gl.getParameter(gl.CURRENT_PROGRAM) !== entry.program) return false;
+            gl.uniformMatrix4fv(entry.location, false, new Float32Array(values));
+            return true;
+            """)
+    private static native boolean hostUniformMatrix4fv(int handle, float[] values);
+
     @JSBody(params = { "handle" }, script = """
             const gl = window.__lwjglWebGL2;
             const programs = window.__lwjglWebGL2Programs;
@@ -130,6 +254,12 @@ public final class BrowserGL2Program {
             if (gl.getParameter(gl.CURRENT_PROGRAM) === program) gl.useProgram(null);
             gl.deleteProgram(program);
             programs.delete(handle);
+            const uniforms = window.__lwjglWebGL2Uniforms;
+            if (uniforms) {
+                for (const [uniformHandle, entry] of uniforms) {
+                    if (entry.program === program) uniforms.delete(uniformHandle);
+                }
+            }
             return true;
             """)
     private static native boolean hostDeleteProgram(int handle);
