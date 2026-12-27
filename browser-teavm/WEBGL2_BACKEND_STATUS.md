@@ -31,13 +31,19 @@ This branch contains a deliberately bounded graphics slice in `BrowserGL2`,
   compiler diagnostics; attach both compiled stages and `linkProgram`; return
   a backend-local program handle; bind with `useProgram`; and delete the
   linked program. Temporary shader objects are deleted after link attempts.
+- Program interface: query active attribute locations with `getAttribLocation`;
+  obtain backend-local uniform handles from `getUniformLocation`; upload
+  scalar, vec4, and column-major mat4 values through `uniform1f`,
+  `uniform4f`, and `uniformMatrix4fv`. Uniform handles are tied to their
+  owning program, rejected when that program is not current, and invalidated
+  when the program is deleted.
 
 ## Not implemented
 
 The reusable indexed path is deliberately narrow: it supports
 `UNSIGNED_SHORT` indices and `TRIANGLES` only. The caller must already have a
 compatible shader program and VAO/vertex-input configuration bound. Arbitrary
-primitive modes, byte/32-bit index types, uniform and attribute-location lookup, uniform uploads, integer attributes
+primitive modes, byte/32-bit index types, uniform arrays/blocks and other uniform types, integer attributes
 and instancing, textures, framebuffers, raster/depth/stencil/blend state, queries, synchronization, extension
 discovery, and full desktop GL error/state compatibility remain open work.
 
@@ -47,7 +53,7 @@ This is not an LWJGL OpenGL binding and does not claim Minecraft compatibility.
 
 JUnit tests cover clear-mask, float buffer input/update, float vertex-attribute,
 VAO-handle, unsigned-short element-buffer input/update, indexed-draw range,
-and non-empty shader-source validation. No Actions run or commit status was
+and non-empty shader-source, name, handle, and mat4-size validation. No Actions run or commit status was
 reported for the latest head; Java compilation, JUnit execution, and TeaVM
 JavaScript/WebAssembly GC compilation remain unverified. A browser runtime test must still verify
 pixels, EBO/VAO state interactions, and resource cleanup. No Minecraft 1.20.1
