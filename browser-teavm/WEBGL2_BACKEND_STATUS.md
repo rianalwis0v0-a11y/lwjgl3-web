@@ -25,12 +25,19 @@ and `BrowserGL2IndexedDraw`.
   with `drawElements(TRIANGLES, count, UNSIGNED_SHORT, offset)`, and delete.
   The draw call rebinds the requested EBO in the currently bound VAO.
 
+
+- Shader/program lifecycle: compile caller-supplied GLSL ES vertex and fragment
+  sources with `createShader`, `shaderSource`, and `compileShader`; retain
+  compiler diagnostics; attach both compiled stages and `linkProgram`; return
+  a backend-local program handle; bind with `useProgram`; and delete the
+  linked program. Temporary shader objects are deleted after link attempts.
+
 ## Not implemented
 
 The reusable indexed path is deliberately narrow: it supports
 `UNSIGNED_SHORT` indices and `TRIANGLES` only. The caller must already have a
 compatible shader program and VAO/vertex-input configuration bound. Arbitrary
-primitive modes, byte/32-bit index types, general shader/program management,
+primitive modes, byte/32-bit index types, uniform and attribute-location lookup, uniform uploads, shader objects exposed independently,
 integer attributes and instancing, textures, framebuffers, uniforms,
 raster/depth/stencil/blend state, queries, synchronization, extension
 discovery, and full desktop GL error/state compatibility remain open work.
