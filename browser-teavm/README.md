@@ -56,8 +56,11 @@ bounded Java-to-WebGL2 bridge, not a source- or binary-compatible LWJGL API.
 | `drawTestTriangle` | Shader compile/link, vertex input, `drawArrays(TRIANGLES)` | Fixed smoke test |
 | `BrowserGL2IndexedDraw.drawTestIndexedTriangle` | Temporary VAO, VBO, EBO, `drawElements(TRIANGLES, UNSIGNED_SHORT)` | Fixed indexed smoke test; temporary resources are deleted |
 | `createElementArrayBuffer`, `updateElementArrayBuffer`, `drawTriangles`, `deleteElementArrayBuffer` | EBO lifecycle, `bufferSubData`, `drawElements(TRIANGLES, count, UNSIGNED_SHORT, offset)` | Reusable unsigned-short triangle-list path; caller supplies current program and VAO/vertex input |
+| `BrowserGL2Program.createProgram`, `useProgram`, `deleteProgram` | Shader compile/link, `useProgram`, `deleteProgram` | Real GLSL ES program lifecycle; backend-local handles and compiler/link diagnostics |
+| `getAttributeLocation`, `getUniformLocation` | `getAttribLocation`, `getUniformLocation` | Attribute index or backend-local uniform handle |
+| `uniform1f`, `uniform4f`, `uniformMatrix4fv` | Matching WebGL2 uniform uploads | Scalar, vec4, and column-major mat4 only; owning program must be current |
 
-The indexed smoke test allocates a real `ELEMENT_ARRAY_BUFFER`, uploads three
+The shader API compiles caller-supplied GLSL ES vertex/fragment stages and links real WebGL2 program objects. Uniform handles are backend-local and tied to the program that produced them; uploads are rejected unless that program is current. The supported uploads are float, vec4, and a 16-float column-major mat4. Other uniform types, arrays, and uniform blocks remain unsupported.\n\nThe indexed smoke test allocates a real `ELEMENT_ARRAY_BUFFER`, uploads three
 16-bit indices, configures vertex input, and issues `drawElements`. A separate
 reusable path now supports backend-owned unsigned-short EBO creation, aligned
 in-range updates, triangle-list drawing with caller-provided count/byte offset,
@@ -66,15 +69,13 @@ bound VAO; the caller must supply a compatible program and vertex-input state.
 Other index widths and primitive modes remain unsupported.
 
 JUnit contract tests cover clear-mask validation, buffer input/update
-validation, float attribute descriptors, VAO handles, and indexed-draw range
-validation. Test source presence is not evidence that Gradle or TeaVM builds
+validation, float attribute descriptors, VAO handles, indexed-draw range validation, shader-source/name/handle validation, and mat4 length validation. Test source presence is not evidence that Gradle or TeaVM builds
 passed; consult the exact commit's CI result.
 
 ### Deliberately unsupported
 
 This slice does not implement `org.lwjgl.opengl.GL11`, `GL13`, `GL20`,
-`GL30`, or `GL32`, and is not source/binary compatible with LWJGL. General
-shader/program management, arbitrary indexed draw modes and byte/32-bit index
+`GL30`, or `GL32`, and is not source/binary compatible with LWJGL. Other uniform types/arrays/blocks, arbitrary indexed draw modes and byte/32-bit index
 types, integer attributes, instancing, textures, framebuffer objects, uniforms,
 blending/depth/stencil state, queries, sync objects, extensions, complete GL
 error/state semantics, and desktop GL capability reporting remain
