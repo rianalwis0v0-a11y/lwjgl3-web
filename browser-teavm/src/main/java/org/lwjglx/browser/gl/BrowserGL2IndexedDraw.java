@@ -25,7 +25,7 @@ public final class BrowserGL2IndexedDraw {
         if (handle <= 0) {
             throw new IllegalArgumentException("element buffer handle must be positive");
         }
-        validateIndexUpdate(offsetBytes, indices);
+        validateIndexUpdate(offsetBytes, indices, hostElementBufferByteLength(handle));
         if (!hostUpdateElementArrayBuffer(handle, offsetBytes, indices)) {
             throw new IllegalArgumentException("unknown element buffer handle or update exceeds its allocated range");
         }
@@ -66,6 +66,14 @@ public final class BrowserGL2IndexedDraw {
             throw new IllegalArgumentException("UNSIGNED_SHORT update offset must be non-negative and 2-byte aligned");
         }
         validateIndexData(indices);
+    }
+
+    static void validateIndexUpdate(int offsetBytes, short[] indices, int bufferByteLength) {
+        validateIndexUpdate(offsetBytes, indices);
+        if (bufferByteLength < 0 || offsetBytes > bufferByteLength
+                || (long) indices.length * Short.BYTES > (long) bufferByteLength - offsetBytes) {
+            throw new IllegalArgumentException("element buffer update exceeds the allocated range");
+        }
     }
 
     static void validateIndexDraw(int count, int offsetBytes, int indexBufferByteLength) {
