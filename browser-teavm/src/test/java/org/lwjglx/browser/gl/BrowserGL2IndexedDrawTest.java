@@ -7,6 +7,38 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 final class BrowserGL2IndexedDrawTest {
     @Test
+    void acceptsNonEmptyUnsignedShortIndexData() {
+        assertDoesNotThrow(() -> BrowserGL2IndexedDraw.validateIndexData(new short[] {0, 1, 2}));
+    }
+
+    @Test
+    void rejectsNullIndexData() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2IndexedDraw.validateIndexData(null));
+    }
+
+    @Test
+    void rejectsEmptyIndexData() {
+        assertThrows(IllegalArgumentException.class, () -> BrowserGL2IndexedDraw.validateIndexData(new short[0]));
+    }
+
+    @Test
+    void acceptsAlignedNonEmptyElementBufferUpdate() {
+        assertDoesNotThrow(() -> BrowserGL2IndexedDraw.validateIndexUpdate(2, new short[] {2, 3}));
+    }
+
+    @Test
+    void rejectsNegativeElementBufferUpdateOffset() {
+        assertThrows(IllegalArgumentException.class,
+                () -> BrowserGL2IndexedDraw.validateIndexUpdate(-2, new short[] {2}));
+    }
+
+    @Test
+    void rejectsUnalignedElementBufferUpdateOffset() {
+        assertThrows(IllegalArgumentException.class,
+                () -> BrowserGL2IndexedDraw.validateIndexUpdate(1, new short[] {2}));
+    }
+
+    @Test
     void acceptsThreeUnsignedShortIndices() {
         assertDoesNotThrow(() -> BrowserGL2IndexedDraw.validateIndexDraw(3, 0, 6));
     }
