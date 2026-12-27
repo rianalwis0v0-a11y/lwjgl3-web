@@ -39,6 +39,24 @@ final class BrowserGL2IndexedDrawTest {
     }
 
     @Test
+    void acceptsInRangeElementBufferUpdate() {
+        assertDoesNotThrow(() ->
+                BrowserGL2IndexedDraw.validateIndexUpdate(2, new short[] {2, 3}, 6));
+    }
+
+    @Test
+    void rejectsElementBufferUpdatePastEnd() {
+        assertThrows(IllegalArgumentException.class,
+                () -> BrowserGL2IndexedDraw.validateIndexUpdate(4, new short[] {2, 3}, 6));
+    }
+
+    @Test
+    void rejectsElementBufferUpdateForUnknownBuffer() {
+        assertThrows(IllegalArgumentException.class,
+                () -> BrowserGL2IndexedDraw.validateIndexUpdate(0, new short[] {2}, -1));
+    }
+
+    @Test
     void acceptsThreeUnsignedShortIndices() {
         assertDoesNotThrow(() -> BrowserGL2IndexedDraw.validateIndexDraw(3, 0, 6));
     }
