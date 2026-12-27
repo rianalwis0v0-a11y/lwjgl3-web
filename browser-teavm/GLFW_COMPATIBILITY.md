@@ -12,7 +12,7 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 | API | Browser behavior |
 |---|---|
 | `glfwInit` | Initializes the single `lwjgl-canvas` browser canvas |
-| `glfwCreateWindow` | Returns one opaque window handle; rejects monitor/share contexts. validates and applies initial dimensions to canvas CSS and the DPR-scaled backing store |
+| `glfwCreateWindow` | Returns one opaque window handle; rejects monitor/share contexts. Validates and applies initial dimensions to canvas CSS and the DPR-scaled backing store |
 | `glfwDestroyWindow` | Requests browser window close |
 | `glfwWindowShouldClose` / `glfwSetWindowShouldClose` | Reads, sets, and clears browser close state |
 | `glfwSetWindowTitle` | Updates document title |
@@ -26,7 +26,13 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 | `glfwGetWindowContentScale` | Reports `window.devicePixelRatio` on both axes; defaults to 1 when unavailable |
 | `glfwRequestPointerLock` | Requests DOM Pointer Lock; browser user-gesture rules apply |
 
-The public facade now exposes the GLFW key constants for digits, A-Z, common punctuation, Delete, Home, End, Page Up, and Page Down. The browser event adapter maps these GLFW key codes to DOM `KeyboardEvent.code` values; unsupported key codes are reported as released by the current polling API.
+The public facade exposes the GLFW key constants for digits, A-Z, common
+punctuation, navigation keys, F1-F12, modifier keys, lock/system keys, and
+numpad keys. The browser event adapter maps the implemented physical keys to
+DOM `KeyboardEvent.code` values. Unknown or unmapped key codes are reported
+as released by the current polling API. Public constant tests verify the
+upstream GLFW numeric values; browser event delivery still requires browser
+runtime testing.
 
 The facade intentionally does not expose callbacks, multiple windows, monitor
 enumeration, Vulkan surfaces, native handles, clipboard, cursor-shape APIs,
@@ -71,7 +77,10 @@ they must never return fabricated handles, capabilities, or successful results.
 6. Do not claim Minecraft 1.20.1 support until the actual client boots and passes
    launch, title-screen, world-load, rendering, input, and audio smoke tests.
 
-
 ### GLFW clock slice
 
-`glfwGetTime()` returns elapsed seconds from a browser monotonic clock (`performance.now()`, with `Date.now()` fallback). `glfwSetTime(seconds)` resets the clock origin and offset. Negative, NaN, and infinite values are rejected. The clock is initialized by the first get/set call after `glfwInit()`; it is not wall-clock time.
+`glfwGetTime()` returns elapsed seconds from a browser monotonic clock
+(`performance.now()`, with `Date.now()` fallback). `glfwSetTime(seconds)`
+resets the clock origin and offset. Negative, NaN, and infinite values are
+rejected. The clock is initialized by the first get/set call after
+`glfwInit()`; it is not wall-clock time.
