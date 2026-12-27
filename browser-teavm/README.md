@@ -69,14 +69,15 @@ bound VAO; the caller must supply a compatible program and vertex-input state.
 Other index widths and primitive modes remain unsupported.
 
 JUnit contract tests cover clear-mask validation, buffer input/update
-validation, float attribute descriptors, VAO handles, indexed-draw range validation, shader-source/name/handle validation, and mat4 length validation. Test source presence is not evidence that Gradle or TeaVM builds
+validation, float attribute descriptors, VAO handles, indexed-draw range,
+shader-source/name/handle validation, and mat4 length validation. Test source presence is not evidence that Gradle or TeaVM builds
 passed; consult the exact commit's CI result.
 
 ### Deliberately unsupported
 
 This slice does not implement `org.lwjgl.opengl.GL11`, `GL13`, `GL20`,
 `GL30`, or `GL32`, and is not source/binary compatible with LWJGL. Other uniform types/arrays/blocks, arbitrary indexed draw modes and byte/32-bit index
-types, integer attributes, instancing, textures, framebuffer objects, uniforms,
+types, integer attributes, instancing, textures, framebuffer objects,
 blending/depth/stencil state, queries, sync objects, extensions, complete GL
 error/state semantics, and desktop GL capability reporting remain
 unimplemented. Vulkan, native GL contexts, and desktop JNI are unsupported.
