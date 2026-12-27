@@ -19,7 +19,7 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 | `glfwPollEvents` | Pumps browser host state |
 | `glfwGetTime` / `glfwSetTime` | Monotonic `performance.now()` clock in seconds; set resets the elapsed-time origin |
 | `glfwSwapBuffers` | Browser-present operation (no native swap chain) |
-| `glfwGetKey` / `glfwGetMouseButton` | Reads DOM keyboard/mouse state |
+| `glfwGetKey` / `glfwGetMouseButton` | Reads DOM keyboard/mouse state; mouse buttons 1–5 map to browser button indices 0–4 |
 | `glfwGetWindowSize` / `glfwGetCursorPos` | Writes logical CSS window metrics and cursor coordinates to NIO buffers |
 | `glfwSetWindowSize` | Sets canvas CSS dimensions and resizes the backing store using `devicePixelRatio` |
 | `glfwGetFramebufferSize` | Reports physical canvas backing-store dimensions (drawing-buffer pixels), distinct from CSS window dimensions |
