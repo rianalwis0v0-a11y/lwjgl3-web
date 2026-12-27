@@ -1,7 +1,7 @@
 # WebGL2 backend status
 
-This branch contains a deliberately bounded graphics slice in `BrowserGL2`
-and `BrowserGL2IndexedDraw`.
+This branch contains a deliberately bounded graphics slice in `BrowserGL2`,
+`BrowserGL2IndexedDraw`, and `BrowserGL2Program`.
 
 ## Implemented and mapped to WebGL 2
 
@@ -47,7 +47,8 @@ This is not an LWJGL OpenGL binding and does not claim Minecraft compatibility.
 
 JUnit tests cover clear-mask, float buffer input/update, float vertex-attribute,
 VAO-handle, unsigned-short element-buffer input/update, indexed-draw range,
-and non-empty shader-source validation. CI must validate Java compilation, JUnit execution, and TeaVM
-JavaScript/WebAssembly GC compilation. A browser runtime test must still verify
+and non-empty shader-source validation. No Actions run or commit status was
+reported for the latest head; Java compilation, JUnit execution, and TeaVM
+JavaScript/WebAssembly GC compilation remain unverified. A browser runtime test must still verify
 pixels, EBO/VAO state interactions, and resource cleanup. No Minecraft 1.20.1
 launch or compatibility claim is made.
