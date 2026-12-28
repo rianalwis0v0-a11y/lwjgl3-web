@@ -12,8 +12,11 @@ import org.teavm.jso.JSBody;
  */
 public final class BrowserWebGL2 {
     public static final int ARRAY_BUFFER = 0x8892;
+    public static final int ELEMENT_ARRAY_BUFFER = 0x8893;
     public static final int STATIC_DRAW = 0x88E4;
     public static final int FLOAT = 0x1406;
+    public static final int UNSIGNED_SHORT = 0x1403;
+    public static final int UNSIGNED_INT = 0x1405;
     public static final int TRIANGLES = 0x0004;
     public static final int COLOR_BUFFER_BIT = 0x4000;
     public static final int VERTEX_SHADER = 0x8B31;
@@ -309,6 +312,31 @@ public final class BrowserWebGL2 {
             """)
     public static native void vertexAttribPointer(
             int index, int size, int type, boolean normalized, int stride, int offset);
+
+
+    /** Uploads unsigned 16-bit element indices to the currently bound element buffer. */
+    @JSBody(params = { "target", "values", "usage" }, script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            h.gl.bufferData(target, new Uint16Array(values), usage);
+            """)
+    public static native void bufferDataUnsignedShort(int target, short[] values, int usage);
+
+    /** Uploads unsigned 32-bit element indices to the currently bound element buffer. */
+    @JSBody(params = { "target", "values", "usage" }, script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            h.gl.bufferData(target, new Uint32Array(values), usage);
+            """)
+    public static native void bufferDataUnsignedInt(int target, int[] values, int usage);
+
+    /** Draws primitives using the currently bound element-array buffer. */
+    @JSBody(params = { "mode", "count", "type", "offset" }, script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            h.gl.drawElements(mode, count, type, offset);
+            """)
+    public static native void drawElements(int mode, int count, int type, int offset);
 
     @JSBody(params = { "mode", "first", "count" }, script = """
             const h = window.__lwjglWebGL2;
