@@ -46,6 +46,35 @@ complete generated LWJGL GLFW class.
 - `glfwSetWindowShouldClose(window, false)` clears the close flag; `true` sets it. Destroying the only browser window requests close and does not create a replacement window.
 - The Java facade has the `org.lwjgl.glfw` package name but is not binary/source complete with upstream LWJGL. Its limited signatures must not be treated as a drop-in replacement for every Minecraft call site.
 
+## Confirmed Minecraft 1.20.1 LWJGL dependency baseline
+
+The Minecraft 1.20.1 launcher metadata declares LWJGL **3.3.1** as its
+suggested version. The corresponding 3.3.1 library metadata lists these Java
+artifacts (all at version 3.3.1):
+
+| Maven artifact | Compatibility area | Browser status in this project |
+|---|---|---|
+| `org.lwjgl:lwjgl` | Core system/runtime utilities | Not implemented as an upstream-compatible core module |
+| `org.lwjgl:lwjgl-glfw` | Windowing and input | Partial single-canvas facade only |
+| `org.lwjgl:lwjgl-opengl` | OpenGL bindings | Not implemented; WebGL2 rendering is not an OpenGL binding |
+| `org.lwjgl:lwjgl-openal` | Audio | Not implemented |
+| `org.lwjgl:lwjgl-stb` | Image/font utility bindings | Not implemented |
+| `org.lwjgl:lwjgl-jemalloc` | Native memory allocator | Not implemented |
+| `org.lwjgl:lwjgl-tinyfd` | Native dialogs | Not implemented |
+
+The launcher metadata also lists platform-specific native classifier jars.
+Those native binaries are not browser artifacts and are not loaded by TeaVM.
+This list is a dependency baseline, **not** a call-site inventory: it does
+not prove that every module is directly referenced by the vanilla client or
+that every class in a module is reachable. The next required audit is to
+extract class and method references from the exact Minecraft 1.20.1 client
+jar and the resolved runtime dependency jars.
+
+Sources: Minecraft 1.20.1 launcher metadata (release dated 2023-06-12) and
+PrismLauncher's LWJGL 3.3.1 library metadata:
+- https://github.com/PrismLauncher/meta-launcher/blob/master/net.minecraft/1.20.1.json
+- https://github.com/PrismLauncher/meta-launcher/blob/master/org.lwjgl3/3.3.1.json
+
 ## Candidate Minecraft 1.20.1 dependency inventory
 
 The following modules/classes are the next audit targets. Exact methods and
