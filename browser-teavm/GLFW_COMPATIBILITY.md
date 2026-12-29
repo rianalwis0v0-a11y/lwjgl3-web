@@ -27,7 +27,7 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 | `glfwRequestPointerLock` | Requests DOM Pointer Lock; browser user-gesture rules apply |
 
 The public facade exposes the GLFW key constants for digits, A-Z, common
-punctuation, navigation keys, F1-F12, modifier keys, lock/system keys, and
+punctuation, navigation keys, F1-F25, the menu key, modifier keys, lock/system keys, and
 numpad keys. The browser event adapter maps the implemented physical keys to
 DOM `KeyboardEvent.code` values. Unknown or unmapped key codes are reported
 as released by the current polling API. Public constant tests verify the
