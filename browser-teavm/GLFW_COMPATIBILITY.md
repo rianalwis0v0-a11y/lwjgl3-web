@@ -28,7 +28,7 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 
 The public facade exposes the GLFW key constants for digits, A-Z, common
 punctuation, navigation keys, F1-F25, the menu key, modifier keys, lock/system keys, and
-numpad keys. The browser event adapter maps the implemented physical keys to
+numpad keys. F13–F25 and Menu map to the DOM `F13`–`F25` and `ContextMenu` codes. The browser event adapter maps the implemented physical keys to
 DOM `KeyboardEvent.code` values. Unknown or unmapped key codes are reported
 as released by the current polling API. Public constant tests verify the
 upstream GLFW numeric values; browser event delivery still requires browser
