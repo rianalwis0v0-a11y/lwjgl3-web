@@ -19,7 +19,9 @@
 command surface for context creation, viewport/clear, shader compilation,
 program linking, buffer upload, RGBA8 texture creation/upload, vertex attributes
 array draws, unsigned 16/32-bit indexed draws, plus integer, float and mat4 uniform uploads. Uniform locations
-are stored as opaque browser-side handles, like other WebGL resources. It uses
+are stored as opaque browser-side handles, like other WebGL resources. Inactive
+uniforms return handle zero and uniform updates to that handle are no-ops, matching
+OpenGL semantics. Deleting a program also invalidates its uniform-location handles. It uses
 browser-managed opaque handles rather than pretending WebGL objects are native
 pointers. It is not a drop-in implementation of LWJGL's generated OpenGL
 classes, is now exercised by the triangle smoke test through Java calls, and does not cover framebuffer objects, state queries,
