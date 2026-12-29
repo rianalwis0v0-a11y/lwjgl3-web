@@ -37,6 +37,24 @@ class GLFWExtendedKeyConstantsTest {
         assertEquals(336, GLFW.GLFW_KEY_KP_EQUAL);
     }
     @Test
+    void exposesExtendedFunctionAndMenuKeysWithUpstreamValues() {
+        assertEquals(302, GLFW.GLFW_KEY_F13);
+        assertEquals(303, GLFW.GLFW_KEY_F14);
+        assertEquals(304, GLFW.GLFW_KEY_F15);
+        assertEquals(305, GLFW.GLFW_KEY_F16);
+        assertEquals(306, GLFW.GLFW_KEY_F17);
+        assertEquals(307, GLFW.GLFW_KEY_F18);
+        assertEquals(308, GLFW.GLFW_KEY_F19);
+        assertEquals(309, GLFW.GLFW_KEY_F20);
+        assertEquals(310, GLFW.GLFW_KEY_F21);
+        assertEquals(311, GLFW.GLFW_KEY_F22);
+        assertEquals(312, GLFW.GLFW_KEY_F23);
+        assertEquals(313, GLFW.GLFW_KEY_F24);
+        assertEquals(314, GLFW.GLFW_KEY_F25);
+        assertEquals(348, GLFW.GLFW_KEY_MENU);
+    }
+
+    @Test
     void exposesFiveBrowserMouseButtonsWithGlfwIndices() {
         assertEquals(0, GLFW.GLFW_MOUSE_BUTTON_1);
         assertEquals(1, GLFW.GLFW_MOUSE_BUTTON_2);
