@@ -128,6 +128,20 @@ public final class GLFW {
     public static final int GLFW_KEY_F10 = BrowserGLFW.KEY_F10;
     public static final int GLFW_KEY_F11 = BrowserGLFW.KEY_F11;
     public static final int GLFW_KEY_F12 = BrowserGLFW.KEY_F12;
+    public static final int GLFW_KEY_F13 = BrowserGLFW.KEY_F13;
+    public static final int GLFW_KEY_F14 = BrowserGLFW.KEY_F14;
+    public static final int GLFW_KEY_F15 = BrowserGLFW.KEY_F15;
+    public static final int GLFW_KEY_F16 = BrowserGLFW.KEY_F16;
+    public static final int GLFW_KEY_F17 = BrowserGLFW.KEY_F17;
+    public static final int GLFW_KEY_F18 = BrowserGLFW.KEY_F18;
+    public static final int GLFW_KEY_F19 = BrowserGLFW.KEY_F19;
+    public static final int GLFW_KEY_F20 = BrowserGLFW.KEY_F20;
+    public static final int GLFW_KEY_F21 = BrowserGLFW.KEY_F21;
+    public static final int GLFW_KEY_F22 = BrowserGLFW.KEY_F22;
+    public static final int GLFW_KEY_F23 = BrowserGLFW.KEY_F23;
+    public static final int GLFW_KEY_F24 = BrowserGLFW.KEY_F24;
+    public static final int GLFW_KEY_F25 = BrowserGLFW.KEY_F25;
+    public static final int GLFW_KEY_MENU = 348;
 
     public static final int GLFW_MOUSE_BUTTON_1 = BrowserGLFW.MOUSE_BUTTON_1;
     public static final int GLFW_MOUSE_BUTTON_2 = BrowserGLFW.MOUSE_BUTTON_2;
