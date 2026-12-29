@@ -40,11 +40,12 @@ public final class BrowserWebGL2 {
             const gl = canvas.getContext('webgl2');
             if (!gl) return false;
             const host = window.__lwjglWebGL2 || (window.__lwjglWebGL2 = {
-                gl: null, next: 1, objects: new Map()
+                gl: null, next: 1, objects: new Map(), uniformOwners: new Map()
             });
             host.gl = gl;
             host.next = 1;
             host.objects.clear();
+            host.uniformOwners.clear();
             return true;
             """)
     public static native boolean createContext(String canvasId);
@@ -191,6 +192,12 @@ public final class BrowserWebGL2 {
             if (!h || !h.gl || !object) throw new Error('Invalid WebGL program handle: ' + program);
             h.gl.deleteProgram(object);
             h.objects.delete(program);
+            for (const [location, owner] of h.uniformOwners) {
+                if (owner === program) {
+                    h.uniformOwners.delete(location);
+                    h.objects.delete(location);
+                }
+            }
             """)
     public static native void deleteProgram(int program);
 
@@ -262,28 +269,38 @@ public final class BrowserWebGL2 {
             if (location === null) return 0;
             const id = h.next++;
             h.objects.set(id, location);
+            h.uniformOwners.set(id, program);
             return id;
             """)
     public static native int getUniformLocation(int program, String name);
 
     @JSBody(params = { "location", "value" }, script = """
+            if (location === 0) return;
             const h = window.__lwjglWebGL2, object = h && h.objects.get(location);
-            if (!h || !h.gl || !object) throw new Error('Invalid WebGL uniform handle: ' + location);
+            if (!h || !h.gl || !object || !h.uniformOwners.has(location)) {
+                throw new Error('Invalid WebGL uniform handle: ' + location);
+            }
             h.gl.uniform1i(object, value);
             """)
     public static native void uniform1i(int location, int value);
 
     @JSBody(params = { "location", "value" }, script = """
+            if (location === 0) return;
             const h = window.__lwjglWebGL2, object = h && h.objects.get(location);
-            if (!h || !h.gl || !object) throw new Error('Invalid WebGL uniform handle: ' + location);
+            if (!h || !h.gl || !object || !h.uniformOwners.has(location)) {
+                throw new Error('Invalid WebGL uniform handle: ' + location);
+            }
             h.gl.uniform1f(object, value);
             """)
     public static native void uniform1f(int location, float value);
 
     /** Uploads one column-major 4x4 matrix to the currently active program. */
     @JSBody(params = { "location", "values" }, script = """
+            if (location === 0) return;
             const h = window.__lwjglWebGL2, object = h && h.objects.get(location);
-            if (!h || !h.gl || !object) throw new Error('Invalid WebGL uniform handle: ' + location);
+            if (!h || !h.gl || !object || !h.uniformOwners.has(location)) {
+                throw new Error('Invalid WebGL uniform handle: ' + location);
+            }
             if (values.length !== 16) {
                 throw new Error('A mat4 uniform requires exactly 16 float values');
             }
