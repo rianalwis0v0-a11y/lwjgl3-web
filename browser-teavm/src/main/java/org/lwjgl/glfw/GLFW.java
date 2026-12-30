@@ -151,6 +151,7 @@ public final class GLFW {
 
     private static final long BROWSER_WINDOW = 1L;
     private static final String CANVAS_ID = "lwjgl-canvas";
+    private static final BrowserWindowLifecycle WINDOW = new BrowserWindowLifecycle();
     private static boolean initialized;
 
     private GLFW() {
@@ -176,12 +177,13 @@ public final class GLFW {
         // CSS/layout concern. Validate and apply them before exposing the handle.
         org.lwjglx.browser.glfw.BrowserCanvasMetrics.resize(width, height);
         BrowserGLFW.setWindowTitle(title == null ? "Minecraft" : title.toString());
-        return BROWSER_WINDOW;
+        return WINDOW.create();
     }
 
     public static void glfwDestroyWindow(long window) {
         requireWindow(window);
         BrowserGLFW.requestClose();
+        WINDOW.destroy(window);
     }
 
     public static boolean glfwWindowShouldClose(long window) {
@@ -297,8 +299,6 @@ public final class GLFW {
 
     private static void requireWindow(long window) {
         requireInitialized();
-        if (window != BROWSER_WINDOW) {
-            throw new IllegalArgumentException("Unknown browser GLFW window handle: " + window);
-        }
+        WINDOW.require(window);
     }
 }

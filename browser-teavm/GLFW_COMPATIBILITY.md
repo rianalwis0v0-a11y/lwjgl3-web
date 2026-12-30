@@ -13,7 +13,7 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 |---|---|
 | `glfwInit` | Initializes the single `lwjgl-canvas` browser canvas |
 | `glfwCreateWindow` | Returns one opaque window handle; rejects monitor/share contexts. Validates and applies initial dimensions to canvas CSS and the DPR-scaled backing store |
-| `glfwDestroyWindow` | Requests browser window close |
+| `glfwDestroyWindow` | Requests browser window close and invalidates the single window handle |
 | `glfwWindowShouldClose` / `glfwSetWindowShouldClose` | Reads, sets, and clears browser close state |
 | `glfwSetWindowTitle` | Updates document title |
 | `glfwPollEvents` | Pumps browser host state |
@@ -34,6 +34,11 @@ as released by the current polling API. Public constant tests verify the
 upstream GLFW numeric values; browser event delivery still requires browser
 runtime testing.
 
+The single-window lifecycle is enforced: a second live create is rejected,
+destroy invalidates the handle, operations on a destroyed handle fail, and the
+canvas can be created again after destruction. The opaque handle value is
+reused only after the prior window has been destroyed.
+
 The facade intentionally does not expose callbacks, multiple windows, monitor
 enumeration, Vulkan surfaces, native handles, clipboard, cursor-shape APIs,
 joysticks, or the rest of GLFW. Calls outside this implemented subset must not
@@ -43,7 +48,7 @@ complete generated LWJGL GLFW class.
 ### Important compatibility boundaries
 
 - `glfwCreateWindow(width, height, ...)` validates positive dimensions and applies them to canvas CSS and the device-pixel-ratio-scaled backing store before returning the window handle. A framebuffer-size callback and automatic resize observation are not implemented.
-- `glfwSetWindowShouldClose(window, false)` clears the close flag; `true` sets it. Destroying the only browser window requests close and does not create a replacement window.
+- `glfwSetWindowShouldClose(window, false)` clears the close flag; `true` sets it. Destroying the only browser window requests close and invalidates its handle. A subsequent create can reuse the canvas.
 - The Java facade has the `org.lwjgl.glfw` package name but is not binary/source complete with upstream LWJGL. Its limited signatures must not be treated as a drop-in replacement for every Minecraft call site.
 
 ## Confirmed Minecraft 1.20.1 LWJGL dependency baseline
