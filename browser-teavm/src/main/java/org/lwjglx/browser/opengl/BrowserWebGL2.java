@@ -29,6 +29,12 @@ public final class BrowserWebGL2 {
     public static final int NEAREST = 0x2600;
     public static final int LINEAR = 0x2601;
     public static final int FALSE = 0;
+    public static final int FRAMEBUFFER = 0x8D40;
+    public static final int RENDERBUFFER = 0x8D41;
+    public static final int COLOR_ATTACHMENT0 = 0x8CE0;
+    public static final int DEPTH_ATTACHMENT = 0x8D00;
+    public static final int FRAMEBUFFER_COMPLETE = 0x8CD5;
+    public static final int DEPTH_COMPONENT16 = 0x81A5;
 
     private BrowserWebGL2() {
     }
@@ -272,6 +278,101 @@ public final class BrowserWebGL2 {
             h.uniformOwners.set(id, program);
             return id;
             """)
+
+    /** Creates a browser-managed framebuffer object. */
+    @JSBody(script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            const object = h.gl.createFramebuffer();
+            if (!object) return 0;
+            const id = h.next++;
+            h.objects.set(id, object);
+            return id;
+            """)
+    public static native int createFramebuffer();
+
+    /** Binds a framebuffer handle, or zero for the default framebuffer. */
+    @JSBody(params = { "target", "framebuffer" }, script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            if (framebuffer === 0) {
+                h.gl.bindFramebuffer(target, null);
+                return;
+            }
+            const object = h.objects.get(framebuffer);
+            if (!object) throw new Error('Invalid WebGL framebuffer handle: ' + framebuffer);
+            h.gl.bindFramebuffer(target, object);
+            """)
+    public static native void bindFramebuffer(int target, int framebuffer);
+
+    /** Attaches a texture image to the currently bound framebuffer. */
+    @JSBody(params = { "target", "attachment", "textureTarget", "texture", "level" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(texture);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL texture handle: ' + texture);
+            h.gl.framebufferTexture2D(target, attachment, textureTarget, object, level);
+            """)
+    public static native void framebufferTexture2D(
+            int target, int attachment, int textureTarget, int texture, int level);
+
+    /** Returns the WebGL framebuffer completeness status unchanged. */
+    @JSBody(params = { "target" }, script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            return h.gl.checkFramebufferStatus(target);
+            """)
+    public static native int checkFramebufferStatus(int target);
+
+    /** Deletes a framebuffer and invalidates its opaque handle. */
+    @JSBody(params = { "framebuffer" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(framebuffer);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL framebuffer handle: ' + framebuffer);
+            h.gl.deleteFramebuffer(object);
+            h.objects.delete(framebuffer);
+            """)
+    public static native void deleteFramebuffer(int framebuffer);
+
+    /** Creates a browser-managed renderbuffer object. */
+    @JSBody(script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            const object = h.gl.createRenderbuffer();
+            if (!object) return 0;
+            const id = h.next++;
+            h.objects.set(id, object);
+            return id;
+            """)
+    public static native int createRenderbuffer();
+
+    @JSBody(params = { "target", "renderbuffer" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(renderbuffer);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL renderbuffer handle: ' + renderbuffer);
+            h.gl.bindRenderbuffer(target, object);
+            """)
+    public static native void bindRenderbuffer(int target, int renderbuffer);
+
+    @JSBody(params = { "target", "internalFormat", "width", "height" }, script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            h.gl.renderbufferStorage(target, internalFormat, width, height);
+            """)
+    public static native void renderbufferStorage(int target, int internalFormat, int width, int height);
+
+    @JSBody(params = { "target", "attachment", "renderbufferTarget", "renderbuffer" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(renderbuffer);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL renderbuffer handle: ' + renderbuffer);
+            h.gl.framebufferRenderbuffer(target, attachment, renderbufferTarget, object);
+            """)
+    public static native void framebufferRenderbuffer(
+            int target, int attachment, int renderbufferTarget, int renderbuffer);
+
+    @JSBody(params = { "renderbuffer" }, script = """
+            const h = window.__lwjglWebGL2, object = h && h.objects.get(renderbuffer);
+            if (!h || !h.gl || !object) throw new Error('Invalid WebGL renderbuffer handle: ' + renderbuffer);
+            h.gl.deleteRenderbuffer(object);
+            h.objects.delete(renderbuffer);
+            """)
+    public static native void deleteRenderbuffer(int renderbuffer);
+
     public static native int getUniformLocation(int program, String name);
 
     @JSBody(params = { "location", "value" }, script = """
