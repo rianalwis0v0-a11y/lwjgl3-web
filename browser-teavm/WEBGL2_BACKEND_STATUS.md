@@ -24,8 +24,6 @@ This branch contains a deliberately bounded graphics slice in `BrowserGL2`,
   update aligned in-range regions with `bufferSubData`, draw triangle lists
   with `drawElements(TRIANGLES, count, UNSIGNED_SHORT, offset)`, and delete.
   The draw call rebinds the requested EBO in the currently bound VAO.
-
-
 - Shader/program lifecycle: compile caller-supplied GLSL ES vertex and fragment
   sources with `createShader`, `shaderSource`, and `compileShader`; retain
   compiler diagnostics; attach both compiled stages and `linkProgram`; return
@@ -51,10 +49,24 @@ This is not an LWJGL OpenGL binding and does not claim Minecraft compatibility.
 
 ## Validation boundary
 
-JUnit tests cover clear-mask, float buffer input/update, float vertex-attribute,
+JUnit sources cover clear-mask, float buffer input/update, float vertex-attribute,
 VAO-handle, unsigned-short element-buffer input/update, indexed-draw range,
-and non-empty shader-source, name, handle, and mat4-size validation. No Actions run or commit status was
-reported for the latest head; Java compilation, JUnit execution, and TeaVM
-JavaScript/WebAssembly GC compilation remain unverified. A browser runtime test must still verify
-pixels, EBO/VAO state interactions, and resource cleanup. No Minecraft 1.20.1
-launch or compatibility claim is made.
+and shader/program source, name, handle, and mat4-size validation.
+
+### Latest CI finding (2026-12-30)
+
+GitHub Actions run [52729349817](https://github.com/rianalwis0v0-a11y/lwjgl3-web/actions/runs/52729349817)
+failed during `:compileJava`: `Main.java` imported
+`org.lwjglx.browser.platform.BrowserPlatform`, but that class is absent from
+this branch. The preceding standalone Gradle settings and Maven Central
+repository configuration were accepted; dependency resolution proceeded far
+enough to reach Java compilation.
+
+The demo entry point now performs its small canvas backing-store sizing and
+WebGL2 version summary locally, avoiding a dependency on a facade owned by a
+different workstream. This change is build glue only; it does not add graphics
+API coverage. A fresh CI run for the correction is required before Java
+compilation, JUnit execution, or TeaVM JavaScript/WebAssembly GC compilation
+can be reported as passing. A browser runtime test must still verify pixels,
+EBO/VAO state interactions, and resource cleanup. No Minecraft 1.20.1 launch or
+compatibility claim is made.
