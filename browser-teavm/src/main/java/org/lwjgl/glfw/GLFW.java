@@ -19,6 +19,8 @@ public final class GLFW {
     public static final int GLFW_RELEASE = BrowserGLFW.RELEASE;
     public static final int GLFW_PRESS = BrowserGLFW.PRESS;
     public static final int GLFW_REPEAT = BrowserGLFW.REPEAT;
+    public static final int GLFW_TRUE = 1;
+    public static final int GLFW_FALSE = 0;
 
     // Window attributes with browser-native equivalents.
     public static final int GLFW_FOCUSED = 0x00020001;
