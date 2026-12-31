@@ -25,7 +25,7 @@ The class list is a candidate audit set. It must be refined against bytecode ref
 The current `org.lwjgl.glfw.GLFW` facade exposes a single-window subset:
 
 - `glfwInit`, `glfwCreateWindow`, `glfwDestroyWindow`
-- `glfwWindowShouldClose`, `glfwSetWindowShouldClose`, `glfwSetWindowTitle`
+- `glfwWindowShouldClose`, `glfwSetWindowShouldClose`, `glfwGetWindowAttrib` (focused/visible only), `glfwSetWindowTitle`
 - `glfwPollEvents`, `glfwSwapBuffers`
 - `glfwGetKey`, `glfwGetMouseButton`
 - `glfwGetWindowSize`, `glfwSetWindowSize`, `glfwGetFramebufferSize`, `glfwGetWindowContentScale`, `glfwGetCursorPos`
@@ -50,3 +50,17 @@ The current facade's `glfwSwapBuffers` maps to browser presentation semantics; i
 - Minecraft 1.20.1 LWJGL version identification: Sodium's compatibility note records LWJGL 3.3.1 for 1.20.1: https://github.com/CaffeineMC/sodium/issues/2561
 - Official Minecraft version metadata endpoint: https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
 - LWJGL module distribution and native-loading model: https://github.com/LWJGL/lwjgl3
+
+
+## Additional implemented window-attribute slice
+
+The public `org.lwjgl.glfw.GLFW.glfwGetWindowAttrib(long, int)` method now
+supports `GLFW_FOCUSED` and `GLFW_VISIBLE` using live DOM state. The browser
+adapter deliberately rejects attributes without a portable browser equivalent,
+including `GLFW_ICONIFIED`, with `UnsupportedOperationException`. Contract
+tests cover the public method signature, upstream attribute constants, the
+supported-attribute set, and explicit rejection of unsupported attributes.
+
+This remains a hand-selected compatibility slice. It is not a substitute for
+the required exact bytecode owner/name/descriptor scan of the Minecraft 1.20.1
+client and resolved LWJGL jars.
