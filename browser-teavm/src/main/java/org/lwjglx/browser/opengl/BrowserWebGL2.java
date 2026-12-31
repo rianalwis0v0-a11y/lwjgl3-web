@@ -279,6 +279,8 @@ public final class BrowserWebGL2 {
             return id;
             """)
 
+    public static native int getUniformLocation(int program, String name);
+
     /** Creates a browser-managed framebuffer object. */
     @JSBody(script = """
             const h = window.__lwjglWebGL2;
@@ -373,7 +375,7 @@ public final class BrowserWebGL2 {
             """)
     public static native void deleteRenderbuffer(int renderbuffer);
 
-    public static native int getUniformLocation(int program, String name);
+
 
     @JSBody(params = { "location", "value" }, script = """
             if (location === 0) return;
