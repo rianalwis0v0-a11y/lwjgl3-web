@@ -31,6 +31,10 @@ class GLFWMinecraftContractTest {
         assertEquals(0, GLFW.GLFW_RELEASE);
         assertEquals(1, GLFW.GLFW_PRESS);
         assertEquals(2, GLFW.GLFW_REPEAT);
+        assertEquals(1, GLFW.GLFW_TRUE);
+        assertEquals(0, GLFW.GLFW_FALSE);
+        assertEquals(0x00020001, GLFW.GLFW_FOCUSED);
+        assertEquals(0x00020004, GLFW.GLFW_VISIBLE);
         assertEquals(256, GLFW.GLFW_KEY_ESCAPE);
         assertEquals(87, GLFW.GLFW_KEY_W);
         assertEquals(65, GLFW.GLFW_KEY_A);
@@ -59,6 +63,7 @@ class GLFWMinecraftContractTest {
         assertMethod("glfwGetFramebufferSize", long.class, IntBuffer.class, IntBuffer.class);
         assertMethod("glfwDestroyWindow", long.class);
         assertMethod("glfwWindowShouldClose", long.class);
+        assertMethod("glfwGetWindowAttrib", long.class, int.class);
         assertMethod("glfwSetWindowShouldClose", long.class, boolean.class);
         assertMethod("glfwPollEvents");
         assertMethod("glfwGetTime");
