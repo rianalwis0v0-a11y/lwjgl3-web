@@ -15,6 +15,7 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 | `glfwCreateWindow` | Returns one opaque window handle; rejects monitor/share contexts. Validates and applies initial dimensions to canvas CSS and the DPR-scaled backing store |
 | `glfwDestroyWindow` | Requests browser window close and invalidates the single window handle |
 | `glfwWindowShouldClose` / `glfwSetWindowShouldClose` | Reads, sets, and clears browser close state |
+| `glfwGetWindowAttrib` | Reports `GLFW_FOCUSED` from document focus, canvas focus, and visibility; reports `GLFW_VISIBLE` from DOM attachment, computed visibility, and layout presence. Other attributes (including `GLFW_ICONIFIED`) throw `UnsupportedOperationException`.
 | `glfwSetWindowTitle` | Updates document title |
 | `glfwPollEvents` | Pumps browser host state |
 | `glfwGetTime` / `glfwSetTime` | Monotonic `performance.now()` clock in seconds; set resets the elapsed-time origin |
@@ -118,3 +119,18 @@ they must never return fabricated handles, capabilities, or successful results.
 resets the clock origin and offset. Negative, NaN, and infinite values are
 rejected. The clock is initialized by the first get/set call after
 `glfwInit()`; it is not wall-clock time.
+
+
+### Browser-backed window attributes
+
+The public facade supports only two dynamic window attributes:
+
+- `GLFW_FOCUSED`: true only when the document has focus, the document is
+  visible, and the canvas contains the active element.
+- `GLFW_VISIBLE`: true only when the canvas is connected, has a non-hidden
+  computed display/visibility state, and has a client layout rectangle.
+
+Attributes without a reliable DOM equivalent are not guessed. For example,
+`GLFW_ICONIFIED` is unsupported because browser tabs do not expose a portable
+window-minimized state. Querying an unsupported attribute throws
+`UnsupportedOperationException` with the supported attribute names.
