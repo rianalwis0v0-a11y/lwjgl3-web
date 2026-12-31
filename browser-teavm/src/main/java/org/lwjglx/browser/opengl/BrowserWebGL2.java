@@ -242,18 +242,41 @@ public final class BrowserWebGL2 {
 
     /**
      * Uploads tightly packed RGBA8 pixels to the currently bound texture.
-     * The caller must provide exactly width * height * 4 bytes.
+     * Zero-sized images are allowed; dimensions whose byte count cannot fit
+     * in a Java array are rejected before crossing the JavaScript boundary.
      */
+    public static void texImage2DRgba8(int target, int width, int height, byte[] pixels) {
+        validateRgba8TextureData(width, height, pixels);
+        texImage2DRgba8Native(target, width, height, pixels);
+    }
+
+    static void validateRgba8TextureData(int width, int height, byte[] pixels) {
+        if (width < 0 || height < 0) {
+            throw new IllegalArgumentException("RGBA8 texture dimensions must be non-negative");
+        }
+        if (pixels == null) {
+            throw new NullPointerException("pixels");
+        }
+
+        long pixelCount = (long) width * height;
+        if (pixelCount > Integer.MAX_VALUE / 4) {
+            throw new IllegalArgumentException("RGBA8 texture data exceeds Java array capacity");
+        }
+        int expectedLength = (int) (pixelCount * 4);
+        if (pixels.length != expectedLength) {
+            throw new IllegalArgumentException(
+                    "RGBA8 texture data length must equal width * height * 4");
+        }
+    }
+
     @JSBody(params = { "target", "width", "height", "pixels" }, script = """
             const h = window.__lwjglWebGL2;
             if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
-            if (width < 0 || height < 0 || pixels.length !== width * height * 4) {
-                throw new Error('RGBA8 texture data length must equal width * height * 4');
-            }
             h.gl.texImage2D(target, 0, h.gl.RGBA8, width, height, 0,
                     h.gl.RGBA, h.gl.UNSIGNED_BYTE, new Uint8Array(pixels));
             """)
-    public static native void texImage2DRgba8(int target, int width, int height, byte[] pixels);
+    private static native void texImage2DRgba8Native(
+            int target, int width, int height, byte[] pixels);
 
     @JSBody(params = { "texture" }, script = """
             const h = window.__lwjglWebGL2, object = h && h.objects.get(texture);
