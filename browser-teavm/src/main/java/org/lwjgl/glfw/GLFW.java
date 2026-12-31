@@ -20,6 +20,11 @@ public final class GLFW {
     public static final int GLFW_PRESS = BrowserGLFW.PRESS;
     public static final int GLFW_REPEAT = BrowserGLFW.REPEAT;
 
+    // Window attributes with browser-native equivalents.
+    public static final int GLFW_FOCUSED = 0x00020001;
+    public static final int GLFW_ICONIFIED = 0x00020002;
+    public static final int GLFW_VISIBLE = 0x00020004;
+
     public static final int GLFW_KEY_UNKNOWN = BrowserGLFW.KEY_UNKNOWN;
     public static final int GLFW_KEY_SPACE = BrowserGLFW.KEY_SPACE;
     public static final int GLFW_KEY_ESCAPE = BrowserGLFW.KEY_ESCAPE;
@@ -189,6 +194,15 @@ public final class GLFW {
     public static boolean glfwWindowShouldClose(long window) {
         requireWindow(window);
         return BrowserGLFW.windowShouldClose();
+    }
+
+    /**
+     * Returns browser-backed window state for the supported GLFW attributes.
+     * Unsupported attributes fail instead of returning fabricated native state.
+     */
+    public static int glfwGetWindowAttrib(long window, int attrib) {
+        requireWindow(window);
+        return BrowserWindowAttributes.get(attrib);
     }
 
     public static void glfwSetWindowShouldClose(long window, boolean value) {
