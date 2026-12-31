@@ -69,10 +69,19 @@ command surface for a single canvas context:
 - Program creation, shader attachment, linking and diagnostic logs.
 - Buffer creation/binding and float-array uploads.
 - Attribute lookup/configuration and non-indexed array draws.
+- RGBA8 texture creation, binding, tightly packed pixel upload and deletion.
+- Texture parameter forwarding to WebGL 2.
+- Framebuffer/renderbuffer creation, binding, attachment and completeness checks.
+- Uniform lookup and scalar, integer, vec4 and mat4 uploads.
+- Indexed draws using unsigned 16-bit and 32-bit element buffers.
+
+RGBA8 upload validates non-negative dimensions, exact pixel-array length and
+Java-array capacity before entering the JavaScript bridge. The upload path
+currently supports only tightly packed RGBA8 data; other formats, mip levels,
+pixel-store state and compressed textures are not implemented.
 
 The bridge uses opaque integer handles backed by a browser-side object registry.
 These handles are browser resource IDs, **not native pointers**. The current
-surface is intentionally narrow: it does not yet implement the full OpenGL
-state machine, textures, indexed draws, framebuffer objects, uniforms,
-extensions, resource deletion, or LWJGL's generated `GLxx` entry points.
-It is not yet wired into Minecraft or the triangle demo.
+surface is intentionally narrow: it does not implement the full OpenGL state
+machine, general texture formats, depth/stencil/blend state, extensions, or
+LWJGL's generated `GLxx` entry points. It is not wired into Minecraft.
