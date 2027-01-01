@@ -34,6 +34,8 @@ public final class BrowserGLFW {
     public static final int KEY_RIGHT_SHIFT = 344;
     public static final int KEY_RIGHT_CONTROL = 345;
     public static final int KEY_RIGHT_ALT = 346;
+    public static final int KEY_LEFT_SUPER = 343;
+    public static final int KEY_RIGHT_SUPER = 347;
     public static final int KEY_CAPS_LOCK = 280;
     public static final int KEY_F1 = 290;
     public static final int KEY_F2 = 291;
@@ -241,6 +243,8 @@ public final class BrowserGLFW {
             case KEY_RIGHT_CONTROL: return "ControlRight";
             case KEY_LEFT_ALT: return "AltLeft";
             case KEY_RIGHT_ALT: return "AltRight";
+            case KEY_LEFT_SUPER: return "MetaLeft";
+            case KEY_RIGHT_SUPER: return "MetaRight";
             case KEY_CAPS_LOCK: return "CapsLock";
             case KEY_F1: return "F1";
             case KEY_F2: return "F2";
