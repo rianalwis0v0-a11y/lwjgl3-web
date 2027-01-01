@@ -27,6 +27,8 @@ class BrowserGLFWKeyCodeTest {
     @Test
     void mapsMenuKeyAndLeavesUnsupportedKeysUnmapped() {
         assertEquals("ContextMenu", BrowserGLFW.keyCode(348));
+        assertEquals("MetaLeft", BrowserGLFW.keyCode(BrowserGLFW.KEY_LEFT_SUPER));
+        assertEquals("MetaRight", BrowserGLFW.keyCode(BrowserGLFW.KEY_RIGHT_SUPER));
         assertNull(BrowserGLFW.keyCode(BrowserGLFW.KEY_UNKNOWN));
     }
 }
