@@ -29,7 +29,7 @@ This branch contains a deliberately bounded graphics slice in `BrowserGL2`,
   compiler diagnostics; attach both compiled stages and `linkProgram`; return
   a backend-local program handle; bind with `useProgram`; and delete the
   linked program. Temporary shader objects are deleted after link attempts.
-- Program interface: query active attribute locations with `getAttribLocation`;
+- RGBA8 2D textures: create a WebGL2 `TEXTURE_2D` from tightly packed RGBA unsigned-byte pixels with `texImage2D(RGBA8)`, set LINEAR filtering and CLAMP_TO_EDGE wrapping, bind to a validated texture unit, and delete through backend-local handles. Upload checks dimensions and exact byte length; the host checks the texture-unit limit and WebGL error state. This slice currently accepts CPU RGBA bytes only; no image-source, mipmap, subimage, sampler-object, cube-map, or 3D/array texture path is provided.\n- Program interface: query active attribute locations with `getAttribLocation`;
   obtain backend-local uniform handles from `getUniformLocation`; upload
   scalar, vec4, and column-major mat4 values through `uniform1f`,
   `uniform4f`, and `uniformMatrix4fv`. Uniform handles are tied to their
@@ -70,3 +70,4 @@ compilation, JUnit execution, or TeaVM JavaScript/WebAssembly GC compilation
 can be reported as passing. A browser runtime test must still verify pixels,
 EBO/VAO state interactions, and resource cleanup. No Minecraft 1.20.1 launch or
 compatibility claim is made.
+\n\n### RGBA8 texture slice (2027-01-01)\n\n`BrowserGL2Texture` now creates actual WebGL2 2D RGBA8 texture objects from tightly packed CPU RGBA bytes, applies explicit LINEAR/CLAMP_TO_EDGE parameters, binds to validated texture units, and deletes backend-owned handles. Java-side tests validate positive dimensions, exact `width * height * 4` byte length, overflow, and handle/unit arguments. Browser pixel sampling and context-loss/resource-recovery behavior are not yet tested.\n
