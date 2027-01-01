@@ -95,6 +95,8 @@ public final class GLFW {
     public static final int GLFW_KEY_RIGHT_SHIFT = BrowserGLFW.KEY_RIGHT_SHIFT;
     public static final int GLFW_KEY_RIGHT_CONTROL = BrowserGLFW.KEY_RIGHT_CONTROL;
     public static final int GLFW_KEY_RIGHT_ALT = BrowserGLFW.KEY_RIGHT_ALT;
+    public static final int GLFW_KEY_LEFT_SUPER = BrowserGLFW.KEY_LEFT_SUPER;
+    public static final int GLFW_KEY_RIGHT_SUPER = BrowserGLFW.KEY_RIGHT_SUPER;
 
     // BrowserGLFW already translates these physical keys to KeyboardEvent.code.
     // Expose the matching upstream GLFW constants rather than leaving the
