@@ -33,6 +33,6 @@ jobs:
         with:
           gradle-version: "8.14.3"
       - name: Run unit tests and build JavaScript/WebAssembly GC browser distribution
-        run: gradle -p browser-teavm test build --no-daemon
+        run: gradle -p browser-teavm test build --no-daemon --stacktrace
 
 # CI trigger retained for the corrected demo entry point.
