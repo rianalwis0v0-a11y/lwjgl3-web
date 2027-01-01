@@ -22,6 +22,8 @@ public final class BrowserWebGL2 {
     public static final int VERTEX_SHADER = 0x8B31;
     public static final int FRAGMENT_SHADER = 0x8B30;
     public static final int TEXTURE_2D = 0x0DE1;
+    public static final int TEXTURE0 = 0x84C0;
+    public static final int MAX_COMBINED_TEXTURE_IMAGE_UNITS = 0x8B4D;
     public static final int RGBA = 0x1908;
     public static final int UNSIGNED_BYTE = 0x1401;
     public static final int TEXTURE_MIN_FILTER = 0x2801;
@@ -226,9 +228,30 @@ public final class BrowserWebGL2 {
             """)
     public static native int createTexture();
 
+    /**
+     * Selects the active texture unit. The WebGL context owns the per-unit
+     * binding state, so no parallel Java-side state cache is maintained.
+     */
+    @JSBody(params = { "texture" }, script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            h.gl.activeTexture(texture);
+            """)
+    public static native void activeTexture(int texture);
+
+    /**
+     * Binds a texture handle to the active unit, or zero to unbind the target.
+     * WebGL owns the per-unit binding state and deletion/unbinding semantics.
+     */
     @JSBody(params = { "target", "texture" }, script = """
-            const h = window.__lwjglWebGL2, object = h && h.objects.get(texture);
-            if (!h || !h.gl || !object) throw new Error('Invalid WebGL texture handle: ' + texture);
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            if (texture === 0) {
+                h.gl.bindTexture(target, null);
+                return;
+            }
+            const object = h.objects.get(texture);
+            if (!object) throw new Error('Invalid WebGL texture handle: ' + texture);
             h.gl.bindTexture(target, object);
             """)
     public static native void bindTexture(int target, int texture);
