@@ -35,6 +35,8 @@ class GLFWMinecraftContractTest {
         assertEquals(0, GLFW.GLFW_FALSE);
         assertEquals(0x00020001, GLFW.GLFW_FOCUSED);
         assertEquals(0x00020004, GLFW.GLFW_VISIBLE);
+        assertEquals(343, GLFW.GLFW_KEY_LEFT_SUPER);
+        assertEquals(347, GLFW.GLFW_KEY_RIGHT_SUPER);
         assertEquals(256, GLFW.GLFW_KEY_ESCAPE);
         assertEquals(87, GLFW.GLFW_KEY_W);
         assertEquals(65, GLFW.GLFW_KEY_A);
