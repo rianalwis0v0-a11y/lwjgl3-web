@@ -71,6 +71,7 @@ command surface for a single canvas context:
 - Attribute lookup/configuration and non-indexed array draws.
 - RGBA8 texture creation, binding, tightly packed pixel upload and deletion.
 - Texture parameter forwarding to WebGL 2.
+- Active texture-unit selection and per-unit texture binding through WebGL 2, including zero-handle unbinding.
 - Framebuffer/renderbuffer creation, binding, attachment and completeness checks.
 - Uniform lookup and scalar, integer, vec4 and mat4 uploads.
 - Indexed draws using unsigned 16-bit and 32-bit element buffers.
@@ -78,7 +79,7 @@ command surface for a single canvas context:
 RGBA8 upload validates non-negative dimensions, exact pixel-array length and
 Java-array capacity before entering the JavaScript bridge. The upload path
 currently supports only tightly packed RGBA8 data; other formats, mip levels,
-pixel-store state and compressed textures are not implemented.
+pixel-store state and compressed textures are not implemented. Texture-unit bindings are tracked by the WebGL 2 context itself; the Java bridge does not maintain a duplicate binding cache.
 
 The bridge uses opaque integer handles backed by a browser-side object registry.
 These handles are browser resource IDs, **not native pointers**. The current
