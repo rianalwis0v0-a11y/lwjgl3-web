@@ -58,7 +58,7 @@ bounded Java-to-WebGL2 bridge, not a source- or binary-compatible LWJGL API.
 | `createElementArrayBuffer`, `updateElementArrayBuffer`, `drawTriangles`, `deleteElementArrayBuffer` | EBO lifecycle, `bufferSubData`, `drawElements(TRIANGLES, count, UNSIGNED_SHORT, offset)` | Reusable unsigned-short triangle-list path; caller supplies current program and VAO/vertex input |
 | `BrowserGL2Program.createProgram`, `useProgram`, `deleteProgram` | Shader compile/link, `useProgram`, `deleteProgram` | Real GLSL ES program lifecycle; backend-local handles and compiler/link diagnostics |
 | `getAttributeLocation`, `getUniformLocation` | `getAttribLocation`, `getUniformLocation` | Attribute index or backend-local uniform handle |
-| `uniform1f`, `uniform4f`, `uniformMatrix4fv` | Matching WebGL2 uniform uploads | Scalar, vec4, and column-major mat4 only; owning program must be current |
+| `uniform1f`, `uniform4f`, `uniformMatrix4fv` | Matching WebGL2 uniform uploads | Scalar, vec4, and column-major mat4 only; owning program must be current |\n| `BrowserGL2Texture.createRgba8`, `bind2D`, `delete` | `createTexture`, `texImage2D(RGBA8)`, `texParameteri`, `activeTexture`, `bindTexture`, `deleteTexture` | CPU RGBA8 bytes; LINEAR filtering; CLAMP_TO_EDGE wrapping; backend-local handles |
 
 The shader API compiles caller-supplied GLSL ES vertex/fragment stages and links real WebGL2 program objects. Uniform handles are backend-local and tied to the program that produced them; uploads are rejected unless that program is current. The supported uploads are float, vec4, and a 16-float column-major mat4. Other uniform types, arrays, and uniform blocks remain unsupported.\n\nThe indexed smoke test allocates a real `ELEMENT_ARRAY_BUFFER`, uploads three
 16-bit indices, configures vertex input, and issues `drawElements`. A separate
@@ -77,7 +77,7 @@ passed; consult the exact commit's CI result.
 
 This slice does not implement `org.lwjgl.opengl.GL11`, `GL13`, `GL20`,
 `GL30`, or `GL32`, and is not source/binary compatible with LWJGL. Other uniform types/arrays/blocks, arbitrary indexed draw modes and byte/32-bit index
-types, integer attributes, instancing, textures, framebuffer objects,
+types, integer attributes, instancing, texture subimages/mipmaps/sampler objects/cube maps/3D arrays, framebuffer objects,
 blending/depth/stencil state, queries, sync objects, extensions, complete GL
 error/state semantics, and desktop GL capability reporting remain
 unimplemented. Vulkan, native GL contexts, and desktop JNI are unsupported.
