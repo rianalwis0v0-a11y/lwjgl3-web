@@ -187,6 +187,14 @@ public final class BrowserWebGL2 {
             """)
     public static native void bufferData(int target, float[] values, int usage);
 
+    /** Uploads raw vertex/index bytes to the currently bound buffer. */
+    @JSBody(params = { "target", "values", "usage" }, script = """
+            const h = window.__lwjglWebGL2;
+            if (!h || !h.gl) throw new Error('BrowserWebGL2 context is not initialized');
+            h.gl.bufferData(target, new Uint8Array(values), usage);
+            """)
+    public static native void bufferData(int target, byte[] values, int usage);
+
     @JSBody(params = { "shader" }, script = """
             const h = window.__lwjglWebGL2, object = h && h.objects.get(shader);
             if (!h || !h.gl || !object) throw new Error('Invalid WebGL shader handle: ' + shader);
