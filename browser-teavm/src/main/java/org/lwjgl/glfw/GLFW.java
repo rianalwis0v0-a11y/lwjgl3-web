@@ -27,6 +27,12 @@ public final class GLFW {
     public static final int GLFW_ICONIFIED = 0x00020002;
     public static final int GLFW_VISIBLE = 0x00020004;
 
+    // The browser supports the GLFW cursor input mode on its single canvas.
+    public static final int GLFW_CURSOR = 0x00033001;
+    public static final int GLFW_CURSOR_NORMAL = 0x00034001;
+    public static final int GLFW_CURSOR_HIDDEN = 0x00034002;
+    public static final int GLFW_CURSOR_DISABLED = 0x00034003;
+
     public static final int GLFW_KEY_UNKNOWN = BrowserGLFW.KEY_UNKNOWN;
     public static final int GLFW_KEY_SPACE = BrowserGLFW.KEY_SPACE;
     public static final int GLFW_KEY_ESCAPE = BrowserGLFW.KEY_ESCAPE;
@@ -186,12 +192,15 @@ public final class GLFW {
         // CSS/layout concern. Validate and apply them before exposing the handle.
         org.lwjglx.browser.glfw.BrowserCanvasMetrics.resize(width, height);
         BrowserGLFW.setWindowTitle(title == null ? "Minecraft" : title.toString());
-        return WINDOW.create();
+        long window = WINDOW.create();
+        org.lwjglx.browser.glfw.BrowserCursorMode.reset();
+        return window;
     }
 
     public static void glfwDestroyWindow(long window) {
         requireWindow(window);
         BrowserGLFW.requestClose();
+        org.lwjglx.browser.glfw.BrowserCursorMode.reset();
         WINDOW.destroy(window);
     }
 
@@ -301,6 +310,29 @@ public final class GLFW {
         if (y != null) {
             y.put(y.position(), BrowserGLFW.getCursorY());
         }
+    }
+
+    /**
+     * Sets the browser canvas cursor mode. Only GLFW_CURSOR is supported;
+     * other input modes are rejected rather than silently ignored.
+     */
+    public static void glfwSetInputMode(long window, int mode, int value) {
+        requireWindow(window);
+        if (mode != GLFW_CURSOR) {
+            throw new UnsupportedOperationException(
+                    "Browser GLFW currently supports only GLFW_CURSOR input mode");
+        }
+        org.lwjglx.browser.glfw.BrowserCursorMode.set(value);
+    }
+
+    /** Returns the requested browser cursor mode for GLFW_CURSOR. */
+    public static int glfwGetInputMode(long window, int mode) {
+        requireWindow(window);
+        if (mode != GLFW_CURSOR) {
+            throw new UnsupportedOperationException(
+                    "Browser GLFW currently supports only GLFW_CURSOR input mode");
+        }
+        return org.lwjglx.browser.glfw.BrowserCursorMode.get();
     }
 
     /** Requests Pointer Lock; browsers require this to follow a user gesture. */
