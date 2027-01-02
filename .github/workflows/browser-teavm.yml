@@ -1,0 +1,38 @@
+name: Browser TeaVM
+
+on:
+  push:
+    branches:
+      - work/webgl2-backend
+    paths:
+      - "browser-teavm/**"
+      - ".github/workflows/browser-teavm.yml"
+  pull_request:
+    paths:
+      - "browser-teavm/**"
+      - ".github/workflows/browser-teavm.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: JUnit and TeaVM browser targets
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Run unit tests and build JavaScript/WebAssembly GC browser distribution
+        run: gradle -p browser-teavm test build --no-daemon --stacktrace
+
+# CI trigger retained for the corrected demo entry point.
