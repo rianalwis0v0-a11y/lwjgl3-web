@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.lang.reflect.Method;
+
 import org.junit.jupiter.api.Test;
 
 class BrowserWebGL2TextureValidationTest {
@@ -11,6 +13,13 @@ class BrowserWebGL2TextureValidationTest {
     void exposesOpenGlTextureUnitEnumValues() {
         assertEquals(0x84C0, BrowserWebGL2.TEXTURE0);
         assertEquals(0x8B4D, BrowserWebGL2.MAX_COMBINED_TEXTURE_IMAGE_UNITS);
+    }
+
+    @Test
+    void exposesByteArrayBufferUploadForPackedVertexData() throws NoSuchMethodException {
+        Method upload = BrowserWebGL2.class.getMethod(
+                "bufferData", int.class, byte[].class, int.class);
+        assertEquals(void.class, upload.getReturnType());
     }
 
     @Test
