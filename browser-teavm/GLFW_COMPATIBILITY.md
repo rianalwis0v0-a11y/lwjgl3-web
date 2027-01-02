@@ -26,6 +26,7 @@ Implemented in this branch under the binary package name `org.lwjgl.glfw`:
 | `glfwGetFramebufferSize` | Reports physical canvas backing-store dimensions (drawing-buffer pixels), distinct from CSS window dimensions |
 | `glfwGetWindowContentScale` | Reports `window.devicePixelRatio` on both axes; defaults to 1 when unavailable |
 | `glfwRequestPointerLock` | Requests DOM Pointer Lock; browser user-gesture rules apply |
+| `glfwSetInputMode` / `glfwGetInputMode` (`GLFW_CURSOR` only) | Supports NORMAL (restore browser cursor and release Pointer Lock), HIDDEN (hide cursor over canvas), and DISABLED (hide cursor and request Pointer Lock). Unsupported input-mode selectors throw `UnsupportedOperationException`; unknown cursor values throw `IllegalArgumentException`. |
 
 The public facade exposes the GLFW key constants for digits, A-Z, common
 punctuation, navigation keys, F1-F25, the menu key, modifier keys (including
@@ -44,7 +45,9 @@ reused only after the prior window has been destroyed.
 
 The facade intentionally does not expose callbacks, multiple windows, monitor
 enumeration, Vulkan surfaces, native handles, clipboard, cursor-shape APIs,
-joysticks, or the rest of GLFW. Calls outside this implemented subset must not
+joysticks, or the rest of GLFW. Cursor input mode is limited to the three
+`GLFW_CURSOR_*` values; sticky keys/buttons, raw mouse motion, lock-key mods,
+standard cursor objects and other GLFW input modes remain unsupported. Calls outside this implemented subset must not
 be assumed to work. This facade is an initial compatibility seam, not the
 complete generated LWJGL GLFW class.
 
@@ -136,3 +139,16 @@ Attributes without a reliable DOM equivalent are not guessed. For example,
 `GLFW_ICONIFIED` is unsupported because browser tabs do not expose a portable
 window-minimized state. Querying an unsupported attribute throws
 `UnsupportedOperationException` with the supported attribute names.
+
+
+### Browser cursor input mode
+
+The facade maps the GLFW cursor mode selector to the canvas DOM style and
+Pointer Lock API. `GLFW_CURSOR_NORMAL` restores the normal cursor and exits
+Pointer Lock when held by the canvas. `GLFW_CURSOR_HIDDEN` hides the cursor
+over the canvas without requesting lock. `GLFW_CURSOR_DISABLED` hides the
+cursor and requests Pointer Lock; browser activation policy can reject or
+defer that request, so the requested GLFW mode is not proof that the browser
+has granted lock. The adapter's actual pointer-lock state remains separately
+observable through its browser extension. Only `GLFW_CURSOR` is accepted by
+`glfwSetInputMode` and `glfwGetInputMode`.
