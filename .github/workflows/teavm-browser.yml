@@ -1,0 +1,32 @@
+name: TeaVM browser build
+
+on:
+  push:
+    paths:
+      - "browser-teavm/**"
+      - ".github/workflows/teavm-browser.yml"
+  pull_request:
+    paths:
+      - "browser-teavm/**"
+      - ".github/workflows/teavm-browser.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Compile TeaVM JavaScript and WebAssembly GC targets
+        working-directory: browser-teavm
+        run: gradle build --no-daemon --stacktrace
