@@ -67,7 +67,7 @@ command surface for a single canvas context:
 - Viewport and color-buffer clear state.
 - Shader creation, source upload, compilation and diagnostic logs.
 - Program creation, shader attachment, linking and diagnostic logs.
-- Buffer creation/binding and float-array uploads.
+- Buffer creation/binding and float-array or raw byte-array uploads (for packed vertex/index data).
 - Attribute lookup/configuration and non-indexed array draws.
 - RGBA8 texture creation, binding, tightly packed pixel upload and deletion.
 - Texture parameter forwarding to WebGL 2.
@@ -80,6 +80,8 @@ RGBA8 upload validates non-negative dimensions, exact pixel-array length and
 Java-array capacity before entering the JavaScript bridge. The upload path
 currently supports only tightly packed RGBA8 data; other formats, mip levels,
 pixel-store state and compressed textures are not implemented. Texture-unit bindings are tracked by the WebGL 2 context itself; the Java bridge does not maintain a duplicate binding cache.
+
+The raw byte-array buffer upload is a transport primitive, not an NIO/MemoryUtil replacement: direct and sliced `ByteBuffer` handling, byte offsets, and LWJGL memory-address overloads still need a dedicated memory adapter.
 
 The bridge uses opaque integer handles backed by a browser-side object registry.
 These handles are browser resource IDs, **not native pointers**. The current
